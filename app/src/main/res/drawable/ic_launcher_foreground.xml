@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- sticker body (rounded square with peeled bottom-right corner) -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M42,32h24a10,10 0 0 1 10,10v16l-18,18h-16a10,10 0 0 1 -10,-10v-24a10,10 0 0 1 10,-10z" />
+    <!-- peeled corner -->
+    <path android:fillColor="#FFD9CCFF"
+        android:pathData="M76,58l-18,18c0,-6 2,-10 6,-13.5c3.5,-3 7,-4.5 12,-4.5z" />
+    <!-- smiley -->
+    <path android:fillColor="#FF0E0A1F"
+        android:pathData="M47,47m-3.2,0a3.2,3.2 0 1 1 6.4,0a3.2,3.2 0 1 1 -6.4,0z" />
+    <path android:fillColor="#FF0E0A1F"
+        android:pathData="M61,47m-3.2,0a3.2,3.2 0 1 1 6.4,0a3.2,3.2 0 1 1 -6.4,0z" />
+    <path android:strokeColor="#FF0E0A1F" android:strokeWidth="3.4" android:strokeLineCap="round"
+        android:pathData="M45.5,56.5c4.5,5.5 12.5,5.5 17,0" />
+    <!-- sparkle -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M78,26l2,5.5l5.5,2l-5.5,2l-2,5.5l-2,-5.5l-5.5,-2l5.5,-2z" />
+</vector>

@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Lucky;src:url("file:///Users/kai/lokal/apps/sticker/app/src/main/res/font/luckiest_guy.ttf")}
+@font-face{font-family:Fredoka;src:url("file:///Users/kai/lokal/apps/sticker/app/src/main/res/font/fredoka.ttf")}
+html,body{margin:0;width:1024px;height:500px;overflow:hidden}
+body{background:#0E0A1F;position:relative;font-family:Fredoka}
+.glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55}
+.g1{width:420px;height:420px;background:#FF4FA3;left:-120px;top:-160px}
+.g2{width:460px;height:460px;background:#8B5CF6;right:60px;top:40px;opacity:.5}
+.g3{width:380px;height:380px;background:#2EE6F5;right:-160px;bottom:-200px;opacity:.4}
+.txt{position:absolute;left:72px;top:118px}
+h1{font-family:Lucky;font-size:132px;line-height:1;margin:0;letter-spacing:2px;
+ background:linear-gradient(90deg,#FF4FA3,#8B5CF6 55%,#2EE6F5);-webkit-background-clip:text;color:transparent;
+ filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+p{color:#EEEAFF;font-size:40px;font-weight:600;margin:22px 0 0;line-height:1.2}
+p span{color:#B3A9D6;font-size:30px;font-weight:500;display:block;margin-top:10px}
+svg.st{position:absolute;filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}
+</style></head><body>
+<div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+<div class="txt"><h1>SDIGGA</h1><p>Aus jedem Foto ein Sticker<span>freistellen · umranden · teilen</span></p></div>
+<!-- heart sticker -->
+<svg class="st" style="left:610px;top:250px;transform:rotate(-12deg)" width="190" height="190" viewBox="0 0 100 100">
+ <defs><linearGradient id="h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4FA3"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient></defs>
+ <path d="M50 88 C20 66 8 50 8 33 C8 19 19 9 32 9 C40 9 46 13 50 20 C54 13 60 9 68 9 C81 9 92 19 92 33 C92 50 80 66 50 88Z" fill="url(#h)" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+</svg>
+<!-- smiley sticker (app icon) -->
+<svg class="st" style="left:700px;top:40px;transform:rotate(8deg)" width="250" height="250" viewBox="28 28 52 52">
+ <path fill="#FFFFFF" d="M42,32h24a10,10 0 0 1 10,10v16l-18,18h-16a10,10 0 0 1 -10,-10v-24a10,10 0 0 1 10,-10z"/>
+ <path fill="#D9CCFF" d="M76,58l-18,18c0,-6 2,-10 6,-13.5c3.5,-3 7,-4.5 12,-4.5z"/>
+ <circle cx="47" cy="47" r="3.2" fill="#0E0A1F"/><circle cx="61" cy="47" r="3.2" fill="#0E0A1F"/>
+ <path fill="none" stroke="#0E0A1F" stroke-width="3.4" stroke-linecap="round" d="M45.5,56.5c4.5,5.5 12.5,5.5 17,0"/>
+</svg>
+<!-- star sticker -->
+<svg class="st" style="left:845px;top:285px;transform:rotate(14deg)" width="150" height="150" viewBox="0 0 100 100">
+ <defs><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD84D"/><stop offset="1" stop-color="#C6FF4A"/></linearGradient></defs>
+ <path d="M50 6 L62 36 L94 38 L69 59 L77 91 L50 73 L23 91 L31 59 L6 38 L38 36Z" fill="url(#s)" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+</svg>
+<!-- sparkles -->
+<svg style="position:absolute;left:660px;top:60px" width="44" height="44" viewBox="70 25 17 17"><path fill="#fff" d="M78,26l2,5.5l5.5,2l-5.5,2l-2,5.5l-2,-5.5l-5.5,-2l5.5,-2z"/></svg>
+<svg style="position:absolute;left:955px;top:215px" width="30" height="30" viewBox="70 25 17 17"><path fill="#2EE6F5" d="M78,26l2,5.5l5.5,2l-5.5,2l-2,5.5l-2,-5.5l-5.5,-2l5.5,-2z"/></svg>
+</body></html>
