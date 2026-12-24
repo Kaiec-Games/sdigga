@@ -9,6 +9,7 @@ import com.google.mlkit.common.MlKitException
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
+import com.kaiec.stickerapp.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -25,7 +26,7 @@ object Segmenter {
         )
     }
 
-    suspend fun cutout(context: Context, bitmap: Bitmap, onStatus: (String) -> Unit): Bitmap {
+    suspend fun cutout(context: Context, bitmap: Bitmap, onStatus: (Int) -> Unit): Bitmap {
         var requestedInstall = false
         var attempt = 0
         while (true) {
@@ -45,7 +46,7 @@ object Segmenter {
                             .await()
                     }
                 }
-                onStatus("Downloading the magic cut-out model…")
+                onStatus(R.string.downloading_model)
                 attempt++
                 delay(1500)
             }

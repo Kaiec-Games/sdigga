@@ -15,6 +15,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales"
         android:supportsRtl="true"
         android:theme="@style/Theme.Snipp">
 
@@ -31,6 +32,11 @@
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
+            </intent-filter>
+            <!-- Other apps (e.g. Klappe) let the user choose or make one sticker and get it back as a result -->
+            <intent-filter>
+                <action android:name="com.kaiec.stickerapp.action.PICK_STICKER" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 

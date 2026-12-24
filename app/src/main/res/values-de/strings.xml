@@ -1,0 +1,195 @@
+<resources>
+
+    <!-- General -->
+    <string name="share_target_label">Sticker erstellen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="close">Schließen</string>
+    <string name="back">Zurück</string>
+    <string name="done">Fertig</string>
+    <string name="save">Speichern</string>
+    <string name="create">Erstellen</string>
+    <string name="delete">Löschen</string>
+    <string name="edit">Bearbeiten</string>
+    <string name="more">Mehr</string>
+    <string name="share">Teilen</string>
+    <string name="sticker">Sticker</string>
+    <string name="pack">Pack</string>
+    <string name="no_pack">Kein Pack</string>
+    <string name="new_pack">Neues Pack</string>
+
+    <!-- Library -->
+    <string name="tagline">Sticker aus allem ✨</string>
+    <string name="about">Info &amp; Lizenzen</string>
+    <string name="pick_hint">Tippe auf einen Sticker oder mach einen neuen 👇</string>
+    <string name="sticker_saved">Sticker gespeichert ✨</string>
+    <string name="saved_to_gallery">Gespeichert unter Pictures/Sdigga 📸</string>
+    <string name="pack_exported">Gespeichert unter %1$s – bereit für Signal Desktop</string>
+    <string name="empty_favs">Noch keine Favoriten ⭐\nTippe auf einen Sticker und dann auf den Stern</string>
+    <string name="empty_recent">Noch nichts gesendet 📨\nGeteilte Sticker erscheinen hier</string>
+    <string name="empty_pack">Dieses Pack ist leer 📦\nBeim Speichern kannst du Sticker hinzufügen</string>
+    <string name="empty_title">Deine Sticker-Schublade ist leer</string>
+    <string name="empty_text">Schneide Haustiere, Freunde, Essen oder Memes aus deinen Fotos aus und verschicke sie als Sticker.</string>
+    <string name="new_sticker">Neuer Sticker</string>
+    <string name="removed_from_pack">Aus dem Pack entfernt</string>
+    <string name="moved_to">Verschoben nach %1$s</string>
+    <string name="delete_undo_hint">Das lässt sich nicht rückgängig machen.</string>
+    <string name="keep">Behalten</string>
+    <string name="selected_count">%1$d ausgewählt</string>
+    <string name="favourite">Favorit</string>
+    <string name="move">Verschieben</string>
+    <string name="send">Senden</string>
+    <string name="filter_all">Alle</string>
+    <string name="filter_favs">Favoriten</string>
+    <string name="filter_recent">Zuletzt</string>
+    <string name="send_all">Alle senden</string>
+    <string name="rename">Umbenennen</string>
+    <string name="export_signal">Für Signal Desktop exportieren</string>
+    <string name="delete_pack">Pack löschen</string>
+
+    <!-- New sticker -->
+    <string name="make_sticker">Sticker erstellen</string>
+    <string name="photo">Foto</string>
+    <string name="camera">Kamera</string>
+    <string name="text">Text</string>
+    <string name="gallery_tip">Tipp: Mit Teilen → Sdigga machst du direkt in der Galerie aus jedem Foto einen Sticker.</string>
+
+    <!-- Sticker sheet -->
+    <string name="send_to">Senden an</string>
+    <string name="send_sticker">Sticker senden</string>
+    <string name="fav">Favorit</string>
+    <string name="faved">Favorit</string>
+    <string name="gallery">Galerie</string>
+
+    <!-- Pack dialogs -->
+    <string name="edit_pack">Pack bearbeiten</string>
+    <string name="pack_name_example">z. B. Freunde, Hund, Memes</string>
+    <string name="move_to_pack">In Pack verschieben</string>
+    <string name="no_packs">Noch keine Packs – mit „+ Pack“ auf der Startseite legst du eins an.</string>
+
+    <!-- Save -->
+    <string name="preview">Vorschau</string>
+    <string name="pack_name">Name des Packs</string>
+    <string name="emoji_tags">Emoji-Tags</string>
+    <string name="emoji_tags_hint">Damit schlagen Messenger deinen Sticker vor</string>
+    <string name="save_use">Speichern &amp; verwenden</string>
+    <string name="save_send">Speichern &amp; senden</string>
+
+    <!-- Editor -->
+    <string name="undo">Rückgängig</string>
+    <string name="redo">Wiederholen</string>
+    <string name="discard_title">Sticker verwerfen?</string>
+    <string name="discard_text">Deine Änderungen gehen verloren.</string>
+    <string name="discard">Verwerfen</string>
+    <string name="keep_editing">Weiter bearbeiten</string>
+    <string name="hint_erase">Wegradieren, was weg soll · Zoom mit 2 Fingern</string>
+    <string name="hint_restore">Fehlendes zurückmalen · Zoom mit 2 Fingern</string>
+    <string name="hint_text">Nochmal tippen zum Bearbeiten · 2 Finger: Größe &amp; Drehung</string>
+    <string name="hint_selected">Ziehen · zoomen · drehen ✌️</string>
+    <string name="hint_default">Alles lässt sich ziehen, zoomen und drehen</string>
+    <string name="fit">Einpassen</string>
+    <string name="loading_photo">Foto wird geladen…</string>
+    <string name="cutting_out">Wird freigestellt ✂️</string>
+    <string name="downloading_model">Modell zum Freistellen wird geladen…</string>
+    <string name="photo_failed">Das Bild ließ sich nicht öffnen 😕</string>
+    <string name="cut_unavailable">Automatisches Freistellen geht gerade nicht – nimm eine Form oder den Radierer</string>
+    <string name="cut_no_subject">Kein Motiv gefunden – nimm eine Form oder den Radierer</string>
+    <string name="cut_found_nothing">In diesem Foto wurde kein Motiv gefunden</string>
+
+    <!-- Tools -->
+    <string name="tool_cut">Schnitt</string>
+    <string name="tool_filters">Filter</string>
+    <string name="tool_outline">Rand</string>
+    <string name="tool_emoji">Emoji</string>
+    <string name="cut_shape">Form</string>
+    <string name="cut_auto">Auto</string>
+    <string name="cut_circle">Kreis</string>
+    <string name="cut_square">Quadrat</string>
+    <string name="cut_heart">Herz</string>
+    <string name="cut_star">Stern</string>
+    <string name="cut_whole">Ganzes Foto</string>
+    <string name="touch_up">Nachbessern</string>
+    <string name="erase">Radieren</string>
+    <string name="restore">Wiederherstellen</string>
+    <string name="center">Zentrieren</string>
+    <string name="brush">Pinsel</string>
+    <string name="filter_original">Original</string>
+    <string name="filter_vivid">Vivid</string>
+    <string name="filter_pop">Pop</string>
+    <string name="filter_warm">Warm</string>
+    <string name="filter_cool">Kühl</string>
+    <string name="filter_fade">Blass</string>
+    <string name="filter_mono">S/W</string>
+    <string name="filter_noir">Noir</string>
+    <string name="filter_retro">Retro</string>
+    <string name="filter_cyber">Cyber</string>
+    <string name="filter_sunset">Sunset</string>
+    <string name="filter_candy">Candy</string>
+    <string name="filter_comic">Comic</string>
+    <string name="filter_pixel">Pixel</string>
+    <string name="filter_glitch">Glitch</string>
+    <string name="filter_invert">Negativ</string>
+    <string name="outline_none">Ohne</string>
+    <string name="outline_classic">Klassisch</string>
+    <string name="outline_double">Doppelt</string>
+    <string name="outline_neon">Neon</string>
+    <string name="shadow">Schatten</string>
+    <string name="thickness">Breite</string>
+
+    <!-- Text -->
+    <string name="add_text">Text hinzufügen</string>
+    <string name="edit_text">Text bearbeiten</string>
+    <string name="text_teaser">LOL, OMG, krass… sag es mit einem Sticker 💬</string>
+    <string name="text_placeholder">Schreib etwas…</string>
+    <string name="add">Hinzufügen</string>
+    <string name="fill">Füllung</string>
+    <string name="edge">Rand</string>
+    <string name="copy">Kopieren</string>
+    <string name="to_front">Nach vorn</string>
+    <string name="new_layer">Neu</string>
+    <string name="font_bold">Fett</string>
+    <string name="font_comic">Comic</string>
+    <string name="font_bang">Peng!</string>
+    <string name="font_marker">Marker</string>
+    <string name="font_script">Schreibschrift</string>
+    <string name="font_retro">Retro</string>
+    <string name="font_block">Block</string>
+    <string name="font_pixel">Pixel</string>
+    <string name="font_round">Rund</string>
+
+    <!-- About -->
+    <string name="version">Version %1$s</string>
+    <string name="licenses">Open-Source-Lizenzen</string>
+    <string name="licenses_sub">Schriften und Bibliotheken in Sdigga</string>
+    <string name="privacy">Datenschutzerklärung</string>
+    <string name="privacy_sub">Deine Fotos bleiben auf deinem Gerät</string>
+    <string name="licenses_intro">Sdigga nutzt diese Schriften und Open-Source-Bibliotheken – danke an alle, die sie machen! 💜</string>
+    <string name="fonts">Schriften</string>
+    <string name="libraries">Bibliotheken</string>
+    <string name="license">Lizenz</string>
+    <string name="license_mlkit">Es gelten die ML Kit Terms of Service:</string>
+    <string name="license_sdk">Es gilt das Android Software Development Kit License Agreement:</string>
+    <string name="license_show">Lizenz anzeigen</string>
+    <string name="license_hide">Lizenz ausblenden</string>
+
+    <!-- Counts -->
+    <plurals name="stickers_label"><item quantity="one">Sticker</item><item quantity="other">Sticker</item></plurals>
+    <plurals name="stickers_count"><item quantity="one">%1$d Sticker</item><item quantity="other">%1$d Sticker</item></plurals>
+    <plurals name="delete_stickers"><item quantity="one">Sticker löschen?</item><item quantity="other">%1$d Sticker löschen?</item></plurals>
+
+    <!-- Quick captions for text stickers: free per language, any number -->
+    <string-array name="captions">
+        <item>LOL</item>
+        <item>OMG</item>
+        <item>krass</item>
+        <item>Digga</item>
+        <item>same</item>
+        <item>nö</item>
+        <item>jaaa</item>
+        <item>bin unterwegs</item>
+        <item>vermiss dich</item>
+        <item>echt jetzt?</item>
+        <item>hab dich lieb 🫶</item>
+        <item>Guten Morgen</item>
+        <item>Gute Nacht ✨</item>
+    </string-array>
+</resources>

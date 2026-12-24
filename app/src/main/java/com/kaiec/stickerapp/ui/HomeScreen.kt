@@ -91,6 +91,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -100,6 +102,7 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.kaiec.stickerapp.R
 import com.kaiec.stickerapp.data.Library
 import com.kaiec.stickerapp.data.Pack
 import com.kaiec.stickerapp.data.Sticker
@@ -120,6 +123,8 @@ fun HomeScreen(
     onMessageShown: () -> Unit,
     openStickerId: String?,
     onOpenedSticker: () -> Unit,
+    /** Set when another app asked for a sticker: tapping one hands it over instead of opening it. */
+    onPick: ((Sticker) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -168,6 +173,10 @@ fun HomeScreen(
                     onDelete = { confirmDelete = selection },
                 )
             }
+            if (onPick != null) Text(
+                stringResource(R.string.pick_hint), style = MaterialTheme.typography.titleMedium, color = Snipp.Lime,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+            )
             FilterRow(
                 lib = lib, filter = filter, onFilter = { filter = it; selection = emptySet() },
                 onNewPack = { packEditor = PackEdit(null, "", "✨") },
@@ -179,7 +188,7 @@ fun HomeScreen(
                     onExport = {
                         scope.launch {
                             val path = Sharing.exportPack(context, currentPack.name, visible)
-                            snackbar.showSnackbar("Saved to $path – ready for Signal Desktop")
+                            snackbar.showSnackbar(context.getString(R.string.pack_exported, path))
                         }
                     },
                     onEdit = { packEditor = PackEdit(currentPack.id, currentPack.name, currentPack.emoji) },
@@ -195,9 +204,9 @@ fun HomeScreen(
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Text(
                         when (filter) {
-                            FAVS -> "No favs yet ⭐\nTap a sticker and hit the star"
-                            RECENT -> "Nothing sent yet 📨\nStickers you share show up here"
-                            else -> "This pack is empty 📦\nAdd stickers when you save them"
+                            FAVS -> stringResource(R.string.empty_favs)
+                            RECENT -> stringResource(R.string.empty_recent)
+                            else -> stringResource(R.string.empty_pack)
                         },
                         color = Snipp.Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge,
                     )
@@ -215,9 +224,9 @@ fun HomeScreen(
                             sticker = s, selected = s.id in selection, selecting = selection.isNotEmpty(),
                             modifier = Modifier.animateItem().combinedClickable(
                                 onClick = {
-                                    if (selection.isNotEmpty()) selection = selection.toggle(s.id) else detail = s
+                                    if (selection.isNotEmpty()) selection = selection.toggle(s.id) else onPick?.invoke(s) ?: run { detail = s }
                                 },
-                                onLongClick = { selection = selection.toggle(s.id) },
+                                onLongClick = { if (onPick == null) selection = selection.toggle(s.id) else detail = s },
                             ),
                         )
                     }
@@ -229,7 +238,7 @@ fun HomeScreen(
             selection.isEmpty(), enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 20.dp),
         ) {
-            GradientButton("New sticker", onClick = { showCreate = true }, icon = Icons.Rounded.Add, height = 60.dp, brush = Snipp.brandWide)
+            GradientButton(stringResource(R.string.new_sticker), onClick = { showCreate = true }, icon = Icons.Rounded.Add, height = 60.dp, brush = Snipp.brandWide)
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 90.dp))
     }
@@ -248,7 +257,7 @@ fun HomeScreen(
             },
             onFavorite = { scope.launch { StickerRepository.setFavorite(setOf(s.id), !s.favorite) } },
             onMove = { moveIds = setOf(s.id) },
-            onGallery = { scope.launch { Sharing.saveToGallery(context, listOf(s)); snackbar.showSnackbar("Saved to Pictures/Sdigga 📸") } },
+            onGallery = { scope.launch { Sharing.saveToGallery(context, listOf(s)); snackbar.showSnackbar(context.getString(R.string.saved_to_gallery)) } },
             onDelete = { confirmDelete = setOf(s.id) },
         )
     }
@@ -268,7 +277,7 @@ fun HomeScreen(
             scope.launch {
                 StickerRepository.moveToPack(ids, packId)
                 moveIds = null; selection = emptySet()
-                toast(if (packId == null) "Removed from pack" else "Moved to ${lib.packs.first { it.id == packId }.name}")
+                toast(if (packId == null) context.getString(R.string.removed_from_pack) else context.getString(R.string.moved_to, lib.packs.first { it.id == packId }.name))
             }
         })
     }
@@ -276,17 +285,17 @@ fun HomeScreen(
     confirmDelete?.let { ids ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null }, containerColor = Snipp.Surface, shape = RoundedCornerShape(28.dp),
-            title = { Text(if (ids.size == 1) "Delete sticker?" else "Delete ${ids.size} stickers?") },
-            text = { Text("This can't be undone.", color = Snipp.Muted) },
+            title = { Text(pluralStringResource(R.plurals.delete_stickers, ids.size, ids.size)) },
+            text = { Text(stringResource(R.string.delete_undo_hint), color = Snipp.Muted) },
             confirmButton = {
-                GradientButton("Delete", height = 42.dp, brush = SolidColor(Color(0xFFFF4D6D)), onClick = {
+                GradientButton(stringResource(R.string.delete), height = 42.dp, brush = SolidColor(Color(0xFFFF4D6D)), onClick = {
                     scope.launch {
                         StickerRepository.delete(ids)
                         confirmDelete = null; selection = emptySet(); detail = null
                     }
                 })
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Keep", color = Snipp.Muted) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(R.string.keep), color = Snipp.Muted) } },
         )
     }
 }
@@ -308,7 +317,7 @@ private fun Header(count: Int, onAbout: () -> Unit) {
                 Text("sdigga", style = TextStyle(fontFamily = Display, fontSize = 40.sp, brush = Snipp.brandWide))
                 Text(" ✂️", fontSize = 26.sp)
             }
-            Text("stickers from anything ✨", style = MaterialTheme.typography.bodyMedium, color = Snipp.Muted)
+            Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyMedium, color = Snipp.Muted)
         }
         if (count > 0) {
             Column(
@@ -316,10 +325,10 @@ private fun Header(count: Int, onAbout: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text("$count", style = MaterialTheme.typography.titleLarge, color = Snipp.Lime)
-                Text(if (count == 1) "sticker" else "stickers", style = MaterialTheme.typography.labelSmall, color = Snipp.Muted)
+                Text(pluralStringResource(R.plurals.stickers_label, count), style = MaterialTheme.typography.labelSmall, color = Snipp.Muted)
             }
         }
-        IconButton(onClick = onAbout) { Icon(Icons.Rounded.Info, "About & licenses", tint = Snipp.Muted) }
+        IconButton(onClick = onAbout) { Icon(Icons.Rounded.Info, stringResource(R.string.about), tint = Snipp.Muted) }
     }
 }
 
@@ -330,14 +339,14 @@ private fun SelectionBar(count: Int, onClose: () -> Unit, onShare: () -> Unit, o
             .clip(RoundedCornerShape(24.dp)).background(Snipp.Surface2).padding(horizontal = 4.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, "Cancel") }
-        Text("$count selected", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        IconButton(onClick = onFavorite) { Icon(Icons.Rounded.Star, "Favourite", tint = Snipp.Yellow) }
-        IconButton(onClick = onMove) { Icon(Icons.AutoMirrored.Rounded.DriveFileMove, "Move", tint = Snipp.Cyan) }
-        IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, "Delete", tint = Color(0xFFFF5C7A)) }
+        IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, stringResource(R.string.cancel)) }
+        Text(stringResource(R.string.selected_count, count), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        IconButton(onClick = onFavorite) { Icon(Icons.Rounded.Star, stringResource(R.string.favourite), tint = Snipp.Yellow) }
+        IconButton(onClick = onMove) { Icon(Icons.AutoMirrored.Rounded.DriveFileMove, stringResource(R.string.move), tint = Snipp.Cyan) }
+        IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, stringResource(R.string.delete), tint = Color(0xFFFF5C7A)) }
         IconButton(onClick = onShare) {
             Box(Modifier.size(38.dp).clip(CircleShape).background(Snipp.brand), contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Rounded.Send, "Send", tint = Color.White, modifier = Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Rounded.Send, stringResource(R.string.send), tint = Color.White, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -349,9 +358,9 @@ private fun FilterRow(lib: Library, filter: String, onFilter: (String) -> Unit, 
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item { Pill(filter == ALL, { onFilter(ALL) }, filled = true) { Text("All", style = MaterialTheme.typography.labelLarge) } }
-        item { Pill(filter == FAVS, { onFilter(FAVS) }, filled = true) { Text("⭐", fontSize = 15.sp); Text("Favs", style = MaterialTheme.typography.labelLarge) } }
-        item { Pill(filter == RECENT, { onFilter(RECENT) }, filled = true) { Text("🕘", fontSize = 15.sp); Text("Recent", style = MaterialTheme.typography.labelLarge) } }
+        item { Pill(filter == ALL, { onFilter(ALL) }, filled = true) { Text(stringResource(R.string.filter_all), style = MaterialTheme.typography.labelLarge) } }
+        item { Pill(filter == FAVS, { onFilter(FAVS) }, filled = true) { Text("⭐", fontSize = 15.sp); Text(stringResource(R.string.filter_favs), style = MaterialTheme.typography.labelLarge) } }
+        item { Pill(filter == RECENT, { onFilter(RECENT) }, filled = true) { Text("🕘", fontSize = 15.sp); Text(stringResource(R.string.filter_recent), style = MaterialTheme.typography.labelLarge) } }
         items(lib.packs, key = { it.id }) { p ->
             Pill(filter == p.id, { onFilter(p.id) }, filled = true) {
                 Text(p.emoji, fontSize = 15.sp)
@@ -361,7 +370,7 @@ private fun FilterRow(lib: Library, filter: String, onFilter: (String) -> Unit, 
         item {
             Pill(false, onNewPack) {
                 Icon(Icons.Rounded.Add, null, Modifier.size(18.dp), tint = Snipp.Lime)
-                Text("Pack", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.pack), style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -379,15 +388,15 @@ private fun PackBar(pack: Pack, count: Int, onSendAll: () -> Unit, onExport: () 
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(pack.name, style = MaterialTheme.typography.titleSmall)
-            Text("$count ${if (count == 1) "sticker" else "stickers"}", style = MaterialTheme.typography.labelSmall, color = Snipp.Muted)
+            Text(pluralStringResource(R.plurals.stickers_count, count, count), style = MaterialTheme.typography.labelSmall, color = Snipp.Muted)
         }
-        IconButton(onClick = onSendAll) { Icon(Icons.AutoMirrored.Rounded.Send, "Send all", tint = Snipp.Pink) }
+        IconButton(onClick = onSendAll) { Icon(Icons.AutoMirrored.Rounded.Send, stringResource(R.string.send_all), tint = Snipp.Pink) }
         Box {
-            IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreHoriz, "More") }
+            IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.more)) }
             DropdownMenu(menu, { menu = false }, containerColor = Snipp.Surface2, shape = RoundedCornerShape(18.dp)) {
-                DropdownMenuItem({ Text("Rename") }, { menu = false; onEdit() }, leadingIcon = { Icon(Icons.Rounded.Edit, null) })
-                DropdownMenuItem({ Text("Export for Signal Desktop") }, { menu = false; onExport() }, leadingIcon = { Icon(Icons.Rounded.FolderZip, null) })
-                DropdownMenuItem({ Text("Delete pack", color = Color(0xFFFF5C7A)) }, { menu = false; onDelete() }, leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = Color(0xFFFF5C7A)) })
+                DropdownMenuItem({ Text(stringResource(R.string.rename)) }, { menu = false; onEdit() }, leadingIcon = { Icon(Icons.Rounded.Edit, null) })
+                DropdownMenuItem({ Text(stringResource(R.string.export_signal)) }, { menu = false; onExport() }, leadingIcon = { Icon(Icons.Rounded.FolderZip, null) })
+                DropdownMenuItem({ Text(stringResource(R.string.delete_pack), color = Color(0xFFFF5C7A)) }, { menu = false; onDelete() }, leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = Color(0xFFFF5C7A)) })
             }
         }
     }
@@ -404,7 +413,7 @@ private fun StickerCell(sticker: Sticker, selected: Boolean, selecting: Boolean,
     ) {
         AsyncImage(
             model = ImageRequest.Builder(context).data(file).crossfade(true).build(),
-            contentDescription = sticker.emojis.ifEmpty { "Sticker" },
+            contentDescription = sticker.emojis.ifEmpty { stringResource(R.string.sticker) },
             modifier = Modifier.fillMaxSize().padding(if (selected) 14.dp else 8.dp),
         )
         if (sticker.favorite && !selecting) {
@@ -429,10 +438,10 @@ private fun EmptyState(modifier: Modifier) {
             FloatingEmoji("🍕", 60, Modifier.align(Alignment.CenterEnd).offset(y = bob.dp).rotate(14f))
         }
         Spacer(Modifier.height(18.dp))
-        Text("Your sticker drawer is empty", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.empty_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Snip your pets, friends, food or memes out of any photo and send them as stickers.",
+            stringResource(R.string.empty_text),
             style = MaterialTheme.typography.bodyMedium, color = Snipp.Muted, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(80.dp))
@@ -458,20 +467,20 @@ private fun CreateSheet(onDismiss: () -> Unit, onPicked: (Uri?) -> Unit) {
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) cameraUri?.let(onPicked) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Snipp.Surface) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
-            Text("Make a sticker", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 4.dp, bottom = 14.dp))
+            Text(stringResource(R.string.make_sticker), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 4.dp, bottom = 14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                CreateTile("🖼️", "Photo", Brush.linearGradient(listOf(Snipp.Pink, Snipp.Purple)), Modifier.weight(1f)) {
+                CreateTile("🖼️", stringResource(R.string.photo), Brush.linearGradient(listOf(Snipp.Pink, Snipp.Purple)), Modifier.weight(1f)) {
                     picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
-                CreateTile("📸", "Camera", Brush.linearGradient(listOf(Snipp.Purple, Snipp.Cyan)), Modifier.weight(1f)) {
+                CreateTile("📸", stringResource(R.string.camera), Brush.linearGradient(listOf(Snipp.Purple, Snipp.Cyan)), Modifier.weight(1f)) {
                     val uri = newCameraUri(context)
                     cameraUri = uri
                     camera.launch(uri)
                 }
-                CreateTile("💬", "Text", Brush.linearGradient(listOf(Snipp.Lime, Snipp.Cyan)), Modifier.weight(1f), dark = true) { onPicked(null) }
+                CreateTile("💬", stringResource(R.string.text), Brush.linearGradient(listOf(Snipp.Lime, Snipp.Cyan)), Modifier.weight(1f), dark = true) { onPicked(null) }
             }
             Spacer(Modifier.height(14.dp))
-            Text("Tip: in your gallery, tap Share → Sdigga to turn any photo into a sticker.", style = MaterialTheme.typography.bodySmall, color = Snipp.Muted, modifier = Modifier.padding(horizontal = 4.dp))
+            Text(stringResource(R.string.gallery_tip), style = MaterialTheme.typography.bodySmall, color = Snipp.Muted, modifier = Modifier.padding(horizontal = 4.dp))
         }
     }
 }
@@ -515,7 +524,7 @@ private fun StickerSheet(
                 color = Snipp.Muted, style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(16.dp))
-            Text("Send to", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp))
+            Text(stringResource(R.string.send_to), style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp))
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 messengers.forEach { (m, icon) ->
@@ -528,15 +537,15 @@ private fun StickerSheet(
                     Box(Modifier.size(58.dp).clip(RoundedCornerShape(18.dp)).background(Snipp.brand), contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.Share, null, tint = Color.White)
                     }
-                    Text(if (messengers.isEmpty()) "Share" else "More", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 4.dp))
+                    Text(if (messengers.isEmpty()) stringResource(R.string.share) else stringResource(R.string.more), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 4.dp))
                 }
             }
             Spacer(Modifier.height(20.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SheetAction(if (sticker.favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (sticker.favorite) "Faved" else "Fav", Snipp.Yellow, Modifier.weight(1f), onFavorite)
-                SheetAction(Icons.AutoMirrored.Rounded.DriveFileMove, "Pack", Snipp.Cyan, Modifier.weight(1f), onMove)
-                SheetAction(Icons.Rounded.Download, "Gallery", Snipp.Lime, Modifier.weight(1f), onGallery)
-                SheetAction(Icons.Rounded.Delete, "Delete", Color(0xFFFF5C7A), Modifier.weight(1f), onDelete)
+                SheetAction(if (sticker.favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (sticker.favorite) stringResource(R.string.faved) else stringResource(R.string.fav), Snipp.Yellow, Modifier.weight(1f), onFavorite)
+                SheetAction(Icons.AutoMirrored.Rounded.DriveFileMove, stringResource(R.string.pack), Snipp.Cyan, Modifier.weight(1f), onMove)
+                SheetAction(Icons.Rounded.Download, stringResource(R.string.gallery), Snipp.Lime, Modifier.weight(1f), onGallery)
+                SheetAction(Icons.Rounded.Delete, stringResource(R.string.delete), Color(0xFFFF5C7A), Modifier.weight(1f), onDelete)
             }
         }
     }
@@ -563,11 +572,11 @@ private fun PackDialog(edit: PackEdit, onDismiss: () -> Unit, onSave: (String, S
     var emoji by remember { mutableStateOf(edit.emoji) }
     AlertDialog(
         onDismissRequest = onDismiss, containerColor = Snipp.Surface, shape = RoundedCornerShape(28.dp),
-        title = { Text(if (edit.id == null) "New pack" else "Edit pack") },
+        title = { Text(if (edit.id == null) stringResource(R.string.new_pack) else stringResource(R.string.edit_pack)) },
         text = {
             Column {
                 OutlinedTextField(
-                    name, { name = it }, singleLine = true, placeholder = { Text("e.g. Squad, Doggo, Memes") },
+                    name, { name = it }, singleLine = true, placeholder = { Text(stringResource(R.string.pack_name_example)) },
                     shape = RoundedCornerShape(18.dp), colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Snipp.Pink, cursorColor = Snipp.Pink),
                 )
                 Spacer(Modifier.height(12.dp))
@@ -578,8 +587,8 @@ private fun PackDialog(edit: PackEdit, onDismiss: () -> Unit, onSave: (String, S
                 }
             }
         },
-        confirmButton = { GradientButton(if (edit.id == null) "Create" else "Save", { onSave(name, emoji) }, enabled = name.isNotBlank(), height = 42.dp) },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = Snipp.Muted) } },
+        confirmButton = { GradientButton(if (edit.id == null) stringResource(R.string.create) else stringResource(R.string.save), { onSave(name, emoji) }, enabled = name.isNotBlank(), height = 42.dp) },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = Snipp.Muted) } },
     )
 }
 
@@ -587,20 +596,20 @@ private fun PackDialog(edit: PackEdit, onDismiss: () -> Unit, onSave: (String, S
 private fun MoveDialog(packs: List<Pack>, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss, containerColor = Snipp.Surface, shape = RoundedCornerShape(28.dp),
-        title = { Text("Move to pack") },
+        title = { Text(stringResource(R.string.move_to_pack)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (packs.isEmpty()) Text("No packs yet – create one with “+ Pack” on the home screen.", color = Snipp.Muted)
+                if (packs.isEmpty()) Text(stringResource(R.string.no_packs), color = Snipp.Muted)
                 packs.forEach { p ->
                     Pill(false, { onPick(p.id) }, Modifier.fillMaxWidth()) {
                         Text(p.emoji, fontSize = 18.sp)
                         Text(p.name, style = MaterialTheme.typography.labelLarge)
                     }
                 }
-                Pill(false, { onPick(null) }, Modifier.fillMaxWidth()) { Text("No pack", style = MaterialTheme.typography.labelLarge, color = Snipp.Muted) }
+                Pill(false, { onPick(null) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.no_pack), style = MaterialTheme.typography.labelLarge, color = Snipp.Muted) }
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = Snipp.Muted) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = Snipp.Muted) } },
     )
 }

@@ -15,6 +15,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        // -PsideBySide: test build that can be installed next to the Play version
+        if (project.hasProperty("sideBySide")) applicationIdSuffix = ".test"
     }
 
     // Upload key credentials live outside the repo in ~/.gradle/gradle.properties:

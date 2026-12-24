@@ -2,6 +2,7 @@ package com.kaiec.stickerapp.editor
 
 import android.graphics.Paint
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -110,6 +111,8 @@ import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -119,6 +122,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kaiec.stickerapp.R
 import com.kaiec.stickerapp.data.Sticker
 import com.kaiec.stickerapp.ui.GradientButton
 import com.kaiec.stickerapp.ui.Pill
@@ -133,8 +137,9 @@ import kotlin.math.max
 import kotlin.math.sin
 
 @Composable
-fun EditorScreen(vm: EditorViewModel, onClose: () -> Unit, onSaved: (Sticker, share: Boolean) -> Unit) {
+fun EditorScreen(vm: EditorViewModel, picking: Boolean = false, onClose: () -> Unit, onSaved: (Sticker, share: Boolean) -> Unit) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     var editing by remember { mutableStateOf<TextLayer?>(null) }
     var addingText by remember { mutableStateOf(vm.askForTextOnStart) }
@@ -144,23 +149,23 @@ fun EditorScreen(vm: EditorViewModel, onClose: () -> Unit, onSaved: (Sticker, sh
     val close = { if (ui.canUndo) confirmDiscard = true else onClose() }
     BackHandler(enabled = !showSave && editing == null && !addingText) { close() }
 
-    LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
+    LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(context.getString(it)) } }
 
     Box(Modifier.fillMaxSize().blobBackground()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             // ---- top bar
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = close) { Icon(Icons.Rounded.Close, "Close", tint = Color.White) }
+                IconButton(onClick = close) { Icon(Icons.Rounded.Close, stringResource(R.string.close), tint = Color.White) }
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = vm::undo, enabled = ui.canUndo) {
-                    Icon(Icons.AutoMirrored.Rounded.Undo, "Undo", tint = if (ui.canUndo) Color.White else Snipp.Faint)
+                    Icon(Icons.AutoMirrored.Rounded.Undo, stringResource(R.string.undo), tint = if (ui.canUndo) Color.White else Snipp.Faint)
                 }
                 IconButton(onClick = vm::redo, enabled = ui.canRedo) {
-                    Icon(Icons.AutoMirrored.Rounded.Redo, "Redo", tint = if (ui.canRedo) Color.White else Snipp.Faint)
+                    Icon(Icons.AutoMirrored.Rounded.Redo, stringResource(R.string.redo), tint = if (ui.canRedo) Color.White else Snipp.Faint)
                 }
                 Spacer(Modifier.width(6.dp))
                 GradientButton(
-                    "Done", onClick = { vm.deselect(); showSave = true }, icon = Icons.Rounded.Check,
+                    stringResource(R.string.done), onClick = { vm.deselect(); showSave = true }, icon = Icons.Rounded.Check,
                     enabled = !ui.isEmpty && ui.busy == null, height = 42.dp,
                 )
                 Spacer(Modifier.width(8.dp))
@@ -172,7 +177,7 @@ fun EditorScreen(vm: EditorViewModel, onClose: () -> Unit, onSaved: (Sticker, sh
                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp).fillMaxWidth().aspectRatio(1f),
             )
             Text(
-                hint(ui), color = Snipp.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
+                hint(ui)?.let { stringResource(it) } ?: " ", color = Snipp.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp),
             )
 
@@ -208,26 +213,27 @@ fun EditorScreen(vm: EditorViewModel, onClose: () -> Unit, onSaved: (Sticker, sh
     if (confirmDiscard) {
         AlertDialog(
             onDismissRequest = { confirmDiscard = false }, containerColor = Snipp.Surface, shape = RoundedCornerShape(28.dp),
-            title = { Text("Toss this sticker?") },
-            text = { Text("Your edits will be lost.", color = Snipp.Muted) },
-            confirmButton = { GradientButton("Discard", onClick = { confirmDiscard = false; onClose() }, height = 42.dp, brush = androidx.compose.ui.graphics.SolidColor(Color(0xFFFF4D6D))) },
-            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Keep editing", color = Snipp.Muted) } },
+            title = { Text(stringResource(R.string.discard_title)) },
+            text = { Text(stringResource(R.string.discard_text), color = Snipp.Muted) },
+            confirmButton = { GradientButton(stringResource(R.string.discard), onClick = { confirmDiscard = false; onClose() }, height = 42.dp, brush = androidx.compose.ui.graphics.SolidColor(Color(0xFFFF4D6D))) },
+            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.keep_editing), color = Snipp.Muted) } },
         )
     }
     if (showSave) {
-        SaveSheet(ui = ui, onDismiss = { showSave = false }, onSave = { packId, emojis, share ->
+        SaveSheet(ui = ui, picking = picking, onDismiss = { showSave = false }, onSave = { packId, emojis, share ->
             vm.save(packId, emojis) { sticker -> showSave = false; onSaved(sticker, share) }
         })
     }
 }
 
-private fun hint(ui: EditorUi) = when {
-    ui.busy != null -> " "
-    ui.brush == BrushMode.ERASE -> "Rub away what you don't want · 2 fingers to zoom"
-    ui.brush == BrushMode.RESTORE -> "Paint back what got cut off · 2 fingers to zoom"
-    ui.selectedLayer?.isEmoji == false -> "Tap again to edit · pinch to resize & rotate"
-    ui.selected != null -> "Drag · pinch · twist ✌️"
-    else -> "Drag, pinch & twist anything on the sticker"
+@StringRes
+private fun hint(ui: EditorUi): Int? = when {
+    ui.busy != null -> null
+    ui.brush == BrushMode.ERASE -> R.string.hint_erase
+    ui.brush == BrushMode.RESTORE -> R.string.hint_restore
+    ui.selectedLayer?.isEmoji == false -> R.string.hint_text
+    ui.selected != null -> R.string.hint_selected
+    else -> R.string.hint_default
 }
 
 // ================================================================================================
@@ -363,10 +369,10 @@ private fun StickerCanvas(ui: EditorUi, vm: EditorViewModel, onEditText: (TextLa
         if (ui.rendering && ui.subject == null && ui.busy == null) {
             CircularProgressIndicator(Modifier.align(Alignment.Center).size(36.dp), color = Snipp.Pink, strokeWidth = 3.dp)
         }
-        if (ui.busy != null) BusyOverlay(ui.busy)
+        if (ui.busy != null) BusyOverlay(stringResource(ui.busy))
         if (brushing && viewZoom > 1.01f) {
             Pill(false, onClick = { viewZoom = 1f; viewPan = Offset.Zero }, Modifier.align(Alignment.TopEnd).padding(10.dp)) {
-                Text("Fit", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.fit), style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -443,7 +449,7 @@ private fun ToolBar(ui: EditorUi, vm: EditorViewModel) {
                     Modifier.size(30.dp).clip(CircleShape).background(if (selected) Snipp.brand else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))),
                     contentAlignment = Alignment.Center,
                 ) { Icon(tool.icon(), null, tint = if (selected) Color.White else Snipp.Muted, modifier = Modifier.size(18.dp)) }
-                Text(tool.label, style = MaterialTheme.typography.labelSmall, color = if (selected) Color.White else Snipp.Muted)
+                Text(stringResource(tool.label), style = MaterialTheme.typography.labelSmall, color = if (selected) Color.White else Snipp.Muted)
             }
         }
     }
@@ -464,7 +470,7 @@ private fun SectionLabel(text: String) {
 
 @Composable
 private fun CutPanel(ui: EditorUi, vm: EditorViewModel) {
-    SectionLabel("Cut-out shape")
+    SectionLabel(stringResource(R.string.cut_shape))
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(CutMode.entries) { mode ->
             Pill(
@@ -472,31 +478,31 @@ private fun CutPanel(ui: EditorUi, vm: EditorViewModel) {
                 enabled = mode != CutMode.AUTO || ui.aiAvailable, filled = mode == CutMode.AUTO && ui.doc.cutMode == mode,
             ) {
                 Text(mode.emoji, fontSize = 16.sp)
-                Text(mode.label, style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(mode.label), style = MaterialTheme.typography.labelLarge)
             }
         }
     }
     Spacer(Modifier.height(12.dp))
-    SectionLabel("Touch up")
-    Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    SectionLabel(stringResource(R.string.touch_up))
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Pill(ui.brush == BrushMode.ERASE, onClick = { vm.setBrush(BrushMode.ERASE) }) {
             Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(18.dp), tint = Snipp.Pink)
-            Text("Erase", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.erase), style = MaterialTheme.typography.labelLarge)
         }
         Pill(ui.brush == BrushMode.RESTORE, onClick = { vm.setBrush(BrushMode.RESTORE) }) {
             Icon(Icons.Rounded.Healing, null, Modifier.size(18.dp), tint = Snipp.Lime)
-            Text("Restore", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.restore), style = MaterialTheme.typography.labelLarge)
         }
         if (ui.brush == BrushMode.OFF) {
             Pill(false, onClick = vm::resetSubjectPosition) {
                 Icon(Icons.Rounded.CenterFocusStrong, null, Modifier.size(18.dp), tint = Snipp.Cyan)
-                Text("Center", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.center), style = MaterialTheme.typography.labelLarge)
             }
         }
     }
     if (ui.brush != BrushMode.OFF) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Brush", style = MaterialTheme.typography.labelMedium, color = Snipp.Muted)
+            Text(stringResource(R.string.brush), style = MaterialTheme.typography.labelMedium, color = Snipp.Muted)
             Slider(
                 ui.brushSize, vm::setBrushSize, valueRange = 10f..90f, modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                 colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Snipp.Pink, inactiveTrackColor = Snipp.Surface3),
@@ -510,7 +516,7 @@ private fun CutPanel(ui: EditorUi, vm: EditorViewModel) {
 
 @Composable
 private fun FilterPanel(ui: EditorUi, vm: EditorViewModel) {
-    SectionLabel("Filters")
+    SectionLabel(stringResource(R.string.tool_filters))
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(FilterType.entries) { f ->
             val selected = ui.doc.filter == f
@@ -522,10 +528,10 @@ private fun FilterPanel(ui: EditorUi, vm: EditorViewModel) {
                     contentAlignment = Alignment.Center,
                 ) {
                     val thumb = ui.filterThumbs[f]
-                    if (thumb != null) Image(thumb.asImageBitmap(), f.label, Modifier.fillMaxSize())
+                    if (thumb != null) Image(thumb.asImageBitmap(), stringResource(f.label), Modifier.fillMaxSize())
                     else CircularProgressIndicator(Modifier.size(20.dp), color = Snipp.Muted, strokeWidth = 2.dp)
                 }
-                Text(f.label, style = MaterialTheme.typography.labelMedium, color = if (selected) Color.White else Snipp.Muted, modifier = Modifier.padding(top = 4.dp))
+                Text(stringResource(f.label), style = MaterialTheme.typography.labelMedium, color = if (selected) Color.White else Snipp.Muted, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }
@@ -536,16 +542,16 @@ private fun OutlinePanel(ui: EditorUi, vm: EditorViewModel) {
     val d = ui.doc
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlineStyle.entries.forEach { s ->
-            Pill(d.outline == s, onClick = { vm.setOutline(s) }) { Text(s.label, style = MaterialTheme.typography.labelLarge) }
+            Pill(d.outline == s, onClick = { vm.setOutline(s) }) { Text(stringResource(s.label), style = MaterialTheme.typography.labelLarge) }
         }
-        Pill(d.shadow, onClick = { vm.setShadow(!d.shadow) }, filled = d.shadow) { Text("Shadow", style = MaterialTheme.typography.labelLarge) }
+        Pill(d.shadow, onClick = { vm.setShadow(!d.shadow) }, filled = d.shadow) { Text(stringResource(R.string.shadow), style = MaterialTheme.typography.labelLarge) }
     }
     Spacer(Modifier.height(6.dp))
     LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
         items(Swatch.palette) { s -> SwatchDot(s, d.outlineColor == s && d.outline != OutlineStyle.NONE, onClick = { vm.setOutlineColor(s) }) }
     }
     Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Thickness", style = MaterialTheme.typography.labelMedium, color = Snipp.Muted)
+        Text(stringResource(R.string.thickness), style = MaterialTheme.typography.labelMedium, color = Snipp.Muted)
         Slider(
             d.outlineWidth, vm::slideOutlineWidth, onValueChangeFinished = vm::slideEnd, valueRange = 3f..ImageOps.MAX_OUTLINE,
             enabled = d.outline != OutlineStyle.NONE, modifier = Modifier.weight(1f).padding(start = 12.dp),
@@ -559,9 +565,9 @@ private fun TextPanel(ui: EditorUi, vm: EditorViewModel, onAdd: () -> Unit, onEd
     val layer = ui.selectedLayer?.takeIf { !it.isEmoji }
     if (layer == null) {
         Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            GradientButton("Add text", onClick = onAdd, icon = Icons.Rounded.Add, height = 52.dp)
+            GradientButton(stringResource(R.string.add_text), onClick = onAdd, icon = Icons.Rounded.Add, height = 52.dp)
             Spacer(Modifier.height(10.dp))
-            Text("LOL, OMG, slay… say it with a sticker 💬", color = Snipp.Muted, style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.text_teaser), color = Snipp.Muted, style = MaterialTheme.typography.bodySmall)
         }
         return
     }
@@ -569,16 +575,16 @@ private fun TextPanel(ui: EditorUi, vm: EditorViewModel, onAdd: () -> Unit, onEd
         items(StickerFont.entries) { f ->
             val family = remember(f) { f.res?.let { FontFamily(Font(it)) } ?: FontFamily.Default }
             Pill(layer.font == f, onClick = { vm.updateSelected { it.copy(font = f) } }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
-                Text(f.label, fontFamily = family, fontWeight = if (f == StickerFont.BOLD) FontWeight.Bold else null, fontSize = if (f == StickerFont.PIXEL) 10.sp else 16.sp)
+                Text(stringResource(f.label), fontFamily = family, fontWeight = if (f == StickerFont.BOLD) FontWeight.Bold else null, fontSize = if (f == StickerFont.PIXEL) 10.sp else 16.sp)
             }
         }
     }
     LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        item { Text("Fill", style = MaterialTheme.typography.labelMedium, color = Snipp.Muted, modifier = Modifier.padding(horizontal = 6.dp)) }
+        item { Text(stringResource(R.string.fill), style = MaterialTheme.typography.labelMedium, color = Snipp.Muted, modifier = Modifier.padding(horizontal = 6.dp)) }
         items(Swatch.palette) { s -> SwatchDot(s, layer.fill == s, onClick = { vm.updateSelected { it.copy(fill = s) } }, size = 28.dp) }
     }
     LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        item { Text("Edge", style = MaterialTheme.typography.labelMedium, color = Snipp.Muted, modifier = Modifier.padding(horizontal = 6.dp)) }
+        item { Text(stringResource(R.string.edge), style = MaterialTheme.typography.labelMedium, color = Snipp.Muted, modifier = Modifier.padding(horizontal = 6.dp)) }
         item { SwatchDot(null, layer.stroke == null, onClick = { vm.updateSelected { it.copy(stroke = null) } }, size = 28.dp) }
         items(Swatch.palette) { s -> SwatchDot(s, layer.stroke == s, onClick = { vm.updateSelected { it.copy(stroke = s) } }, size = 28.dp) }
     }
@@ -588,11 +594,11 @@ private fun TextPanel(ui: EditorUi, vm: EditorViewModel, onAdd: () -> Unit, onEd
 @Composable
 private fun LayerActions(vm: EditorViewModel, onEdit: (() -> Unit)?, onAdd: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (onEdit != null) SmallAction(Icons.Rounded.Edit, "Edit", onEdit)
-        SmallAction(Icons.Rounded.ContentCopy, "Copy", vm::duplicateSelected)
-        SmallAction(Icons.Rounded.FlipToFront, "Front", vm::bringToFront)
-        SmallAction(Icons.Rounded.Delete, "Delete", vm::deleteSelected, tint = Color(0xFFFF5C7A))
-        if (onAdd != null) SmallAction(Icons.Rounded.Add, "New", onAdd)
+        if (onEdit != null) SmallAction(Icons.Rounded.Edit, stringResource(R.string.edit), onEdit)
+        SmallAction(Icons.Rounded.ContentCopy, stringResource(R.string.copy), vm::duplicateSelected)
+        SmallAction(Icons.Rounded.FlipToFront, stringResource(R.string.to_front), vm::bringToFront)
+        SmallAction(Icons.Rounded.Delete, stringResource(R.string.delete), vm::deleteSelected, tint = Color(0xFFFF5C7A))
+        if (onAdd != null) SmallAction(Icons.Rounded.Add, stringResource(R.string.new_layer), onAdd)
     }
 }
 
@@ -632,8 +638,6 @@ private fun EmojiPanel(ui: EditorUi, vm: EditorViewModel) {
 // Dialogs
 // ================================================================================================
 
-private val CAPTIONS = listOf("LOL", "OMG", "slay", "bruh", "same", "nope", "yesss", "on my way", "miss u", "no way", "🫶 u", "gm", "gn ✨")
-
 @Composable
 private fun TextDialog(initial: String, onDismiss: () -> Unit, onDone: (String) -> Unit) {
     var text by remember { mutableStateOf(initial) }
@@ -643,12 +647,12 @@ private fun TextDialog(initial: String, onDismiss: () -> Unit, onDone: (String) 
         onDismissRequest = onDismiss,
         containerColor = Snipp.Surface,
         shape = RoundedCornerShape(28.dp),
-        title = { Text(if (initial.isEmpty()) "Add text" else "Edit text", style = MaterialTheme.typography.titleLarge) },
+        title = { Text(if (initial.isEmpty()) stringResource(R.string.add_text) else stringResource(R.string.edit_text), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(Modifier.imePadding()) {
                 OutlinedTextField(
                     text, { text = it }, modifier = Modifier.fillMaxWidth().focusRequester(focus),
-                    placeholder = { Text("Type something…") }, maxLines = 3,
+                    placeholder = { Text(stringResource(R.string.text_placeholder)) }, maxLines = 3,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     shape = RoundedCornerShape(18.dp),
                     colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Snipp.Pink, cursorColor = Snipp.Pink),
@@ -656,12 +660,12 @@ private fun TextDialog(initial: String, onDismiss: () -> Unit, onDone: (String) 
                 if (initial.isEmpty()) {
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        CAPTIONS.forEach { c -> Pill(false, onClick = { onDone(c) }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) { Text(c, style = MaterialTheme.typography.labelMedium) } }
+                        stringArrayResource(R.array.captions).forEach { c -> Pill(false, onClick = { onDone(c) }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) { Text(c, style = MaterialTheme.typography.labelMedium) } }
                     }
                 }
             }
         },
-        confirmButton = { GradientButton(if (initial.isEmpty()) "Add" else "Done", onClick = { onDone(text) }, enabled = text.isNotBlank(), height = 42.dp) },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = Snipp.Muted) } },
+        confirmButton = { GradientButton(if (initial.isEmpty()) stringResource(R.string.add) else stringResource(R.string.done), onClick = { onDone(text) }, enabled = text.isNotBlank(), height = 42.dp) },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = Snipp.Muted) } },
     )
 }

@@ -9,10 +9,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import com.kaiec.stickerapp.MainActivity
+import com.kaiec.stickerapp.R
 import com.kaiec.stickerapp.data.Sticker
 import com.kaiec.stickerapp.data.StickerRepository
 import kotlinx.coroutines.Dispatchers
@@ -38,13 +40,13 @@ object Sharing {
             }.getOrNull()
         }
 
-    private fun chooser(context: Context, intent: Intent) = Intent.createChooser(intent, "Send sticker").apply {
+    private fun chooser(context: Context, intent: Intent) = Intent.createChooser(intent, context.getString(R.string.send_sticker)).apply {
         // Don't offer Sdigga itself as a target for its own stickers
         putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context, MainActivity::class.java)))
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
-    private fun uriFor(context: Context, sticker: Sticker): Uri =
+    fun uriFor(context: Context, sticker: Sticker): Uri =
         FileProvider.getUriForFile(context, "${context.packageName}.files", StickerRepository.fileFor(sticker))
 
     /** Shares stickers as transparent PNGs. With [pkg] the target app opens directly. */
@@ -96,7 +98,7 @@ object Sharing {
      * and Signal (≤300 KB) limits – ready for Signal Desktop's "Create/Upload Sticker Pack".
      */
     suspend fun exportPack(context: Context, packName: String, stickers: List<Sticker>): String = withContext(Dispatchers.IO) {
-        val folder = packName.replace(Regex("[^\\p{L}\\p{N} _-]"), "").trim().ifEmpty { "Pack" }
+        val folder = packName.replace(Regex("[^\\p{L}\\p{N} _-]"), "").trim().ifEmpty { context.getString(R.string.pack) }
         val relPath = "${Environment.DIRECTORY_DOWNLOADS}/Sdigga/$folder"
         stickers.forEachIndexed { i, s ->
             val bmp = BitmapFactory.decodeFile(StickerRepository.fileFor(s).path) ?: return@forEachIndexed
@@ -113,10 +115,13 @@ object Sharing {
     }
 
     private fun compressWebp(bmp: Bitmap, maxBytes: Int): ByteArray {
+        // Android 10 only knows WEBP, which is lossy for any quality below 100
+        @Suppress("DEPRECATION")
+        val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
         var quality = 92
         while (true) {
             val out = ByteArrayOutputStream()
-            bmp.compress(Bitmap.CompressFormat.WEBP_LOSSY, quality, out)
+            bmp.compress(format, quality, out)
             if (out.size() <= maxBytes || quality <= 30) return out.toByteArray()
             quality -= 8
         }

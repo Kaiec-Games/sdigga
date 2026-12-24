@@ -6,7 +6,7 @@ This file provides guidance to AI coding agents (e.g. Claude Code) when working 
 
 Sdigga is an Android sticker maker: it cuts the subject out of a photo, adds an outline, filters and text, stores the stickers in packs and shares them as 512×512 transparent PNGs. It is written in Kotlin with Jetpack Compose (single module `:app`, minSdk 29, compileSdk 36). Licensed GPL-3.0-or-later.
 
-Naming history: the app was renamed (Schdigga → Sdigga), and internal identifiers still use an older working name (`SnippApp`, `SnippTheme`, `Snipp` palette, `Theme.Snipp`). The package and applicationId `com.kaiec.stickerapp` is fixed because it is the published Play Store ID, so never change it. UI text is English and hard-coded in Kotlin. Everything stays on the device; the only network use is Google Play services downloading the ML model.
+Naming history: the app was renamed (Schdigga → Sdigga), and internal identifiers still use an older working name (`SnippApp`, `SnippTheme`, `Snipp` palette, `Theme.Snipp`). The package and applicationId `com.kaiec.stickerapp` is fixed because it is the published Play Store ID, so never change it. Everything stays on the device; the only network use is Google Play services downloading the ML model.
 
 ## Build & run
 
@@ -26,9 +26,18 @@ Release signing: if `STICKER_UPLOAD_*` properties are set in `~/.gradle/gradle.p
 
 Third-party licenses: the `oss-licenses` Gradle plugin (root `build.gradle.kts` buildscript) collects library licenses at build time, and debug builds only get a placeholder. Fonts are credited by hand in `ui/AboutSheet.kt` (`FontCredit` list, texts in `res/raw`), so update that list when you add a font.
 
+## Languages
+
+The app is available in English (default, `res/values/strings.xml`) and German (`res/values-de/strings.xml`). It follows the phone's language; from Android 13 on, users can also choose it per app in the system settings (`res/xml/locales.xml`). There is no language switch in the app itself.
+
+- Never hard-code UI text in Kotlin. Use `stringResource` in composables and `context.getString` elsewhere. Enums, `EditorViewModel` and `Segmenter` pass `@StringRes` IDs, which the UI resolves. Use `<plurals>` for counts.
+- Every new string goes into all languages; lint reports missing ones (`MissingTranslation`).
+- To add a language, create `values-xx/strings.xml` and add an entry to `res/xml/locales.xml`. The `captions` array (quick texts for stickers) is meant to be written freshly per language, not translated word for word.
+- The "sdigga" wordmark, messenger names, font credits and license names are not translated.
+
 ## Architecture
 
-**Navigation:** `MainActivity` sets up a `NavHost` with two routes, `home` and `editor?uri=…`. An `ACTION_SEND` image intent (sharing to Sdigga from the gallery) opens the editor directly. After saving, the editor pops back and either shows a toast-style message or tells `HomeScreen` to open the new sticker's share sheet (`openStickerId`).
+**Navigation:** `MainActivity` sets up a `NavHost` with two routes, `home` and `editor?uri=…`. An `ACTION_SEND` image intent (sharing to Sdigga from the gallery) opens the editor directly. `com.kaiec.stickerapp.action.PICK_STICKER` (used by Klappe) starts the app for a result: tapping or saving a sticker returns its content URI and finishes. After saving, the editor pops back and either shows a toast-style message or tells `HomeScreen` to open the new sticker's share sheet (`openStickerId`).
 
 **Editor = immutable document + ViewModel history.**
 - `editor/Model.kt` defines `EditorDoc`, an immutable data class holding everything about one sticker: cut mode, mask, filter, outline, shadow, subject transform and text/emoji `TextLayer`s. Positions are in **sticker units** on a 512×512 canvas (`STICKER_SIZE`).

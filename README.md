@@ -14,6 +14,7 @@ Turn any photo into a die-cut sticker, keep your stickers organised in packs, an
 - **Sharing** – one-tap buttons for installed messengers (Signal, WhatsApp, Telegram, Instagram) plus the system share sheet; stickers are 512×512 transparent PNGs.
 - **Export for Signal Desktop** – a pack's stickers as ≤100 KB WebP files in `Download/Sdigga/<pack>/`, ready for *File → Create/Upload Sticker Pack*.
 - **Share → Sdigga** from the gallery opens a photo directly in the editor.
+- **Languages** – English and German; follows the phone's language or the per-app language setting (Android 13+).
 
 ## Build
 

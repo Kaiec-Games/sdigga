@@ -1,4 +1,196 @@
 <resources>
-    <string name="app_name">Sdigga</string>
+    <string name="app_name" translatable="false">Sdigga</string>
+
+    <!-- General -->
     <string name="share_target_label">Make sticker</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="back">Back</string>
+    <string name="done">Done</string>
+    <string name="save">Save</string>
+    <string name="create">Create</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="more">More</string>
+    <string name="share">Share</string>
+    <string name="sticker">Sticker</string>
+    <string name="pack">Pack</string>
+    <string name="no_pack">No pack</string>
+    <string name="new_pack">New pack</string>
+
+    <!-- Library -->
+    <string name="tagline">stickers from anything ✨</string>
+    <string name="about">About &amp; licenses</string>
+    <string name="pick_hint">Tap a sticker to use it, or make a new one 👇</string>
+    <string name="sticker_saved">Sticker saved ✨</string>
+    <string name="saved_to_gallery">Saved to Pictures/Sdigga 📸</string>
+    <string name="pack_exported">Saved to %1$s – ready for Signal Desktop</string>
+    <string name="empty_favs">No favs yet ⭐\nTap a sticker and hit the star</string>
+    <string name="empty_recent">Nothing sent yet 📨\nStickers you share show up here</string>
+    <string name="empty_pack">This pack is empty 📦\nAdd stickers when you save them</string>
+    <string name="empty_title">Your sticker drawer is empty</string>
+    <string name="empty_text">Snip your pets, friends, food or memes out of any photo and send them as stickers.</string>
+    <string name="new_sticker">New sticker</string>
+    <string name="removed_from_pack">Removed from pack</string>
+    <string name="moved_to">Moved to %1$s</string>
+    <string name="delete_undo_hint">This can\'t be undone.</string>
+    <string name="keep">Keep</string>
+    <string name="selected_count">%1$d selected</string>
+    <string name="favourite">Favourite</string>
+    <string name="move">Move</string>
+    <string name="send">Send</string>
+    <string name="filter_all">All</string>
+    <string name="filter_favs">Favs</string>
+    <string name="filter_recent">Recent</string>
+    <string name="send_all">Send all</string>
+    <string name="rename">Rename</string>
+    <string name="export_signal">Export for Signal Desktop</string>
+    <string name="delete_pack">Delete pack</string>
+
+    <!-- New sticker -->
+    <string name="make_sticker">Make a sticker</string>
+    <string name="photo">Photo</string>
+    <string name="camera">Camera</string>
+    <string name="text">Text</string>
+    <string name="gallery_tip">Tip: in your gallery, tap Share → Sdigga to turn any photo into a sticker.</string>
+
+    <!-- Sticker sheet -->
+    <string name="send_to">Send to</string>
+    <string name="send_sticker">Send sticker</string>
+    <string name="fav">Fav</string>
+    <string name="faved">Faved</string>
+    <string name="gallery">Gallery</string>
+
+    <!-- Pack dialogs -->
+    <string name="edit_pack">Edit pack</string>
+    <string name="pack_name_example">e.g. Squad, Doggo, Memes</string>
+    <string name="move_to_pack">Move to pack</string>
+    <string name="no_packs">No packs yet – create one with “+ Pack” on the home screen.</string>
+
+    <!-- Save -->
+    <string name="preview">Preview</string>
+    <string name="pack_name">Pack name</string>
+    <string name="emoji_tags">Emoji tags</string>
+    <string name="emoji_tags_hint">Messengers use these to suggest your sticker</string>
+    <string name="save_use">Save &amp; use</string>
+    <string name="save_send">Save &amp; send</string>
+
+    <!-- Editor -->
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="discard_title">Toss this sticker?</string>
+    <string name="discard_text">Your edits will be lost.</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="hint_erase">Rub away what you don\'t want · 2 fingers to zoom</string>
+    <string name="hint_restore">Paint back what got cut off · 2 fingers to zoom</string>
+    <string name="hint_text">Tap again to edit · pinch to resize &amp; rotate</string>
+    <string name="hint_selected">Drag · pinch · twist ✌️</string>
+    <string name="hint_default">Drag, pinch &amp; twist anything on the sticker</string>
+    <string name="fit">Fit</string>
+    <string name="loading_photo">Loading photo…</string>
+    <string name="cutting_out">Cutting out ✂️</string>
+    <string name="downloading_model">Downloading the magic cut-out model…</string>
+    <string name="photo_failed">Couldn\'t open that image 😕</string>
+    <string name="cut_unavailable">Magic cut isn\'t available right now – pick a shape or erase by hand</string>
+    <string name="cut_no_subject">No subject found – try a shape or the eraser</string>
+    <string name="cut_found_nothing">Magic cut found nothing in this photo</string>
+
+    <!-- Tools -->
+    <string name="tool_cut">Cut</string>
+    <string name="tool_filters">Filters</string>
+    <string name="tool_outline">Outline</string>
+    <string name="tool_emoji">Emoji</string>
+    <string name="cut_shape">Cut-out shape</string>
+    <string name="cut_auto">Magic</string>
+    <string name="cut_circle">Circle</string>
+    <string name="cut_square">Square</string>
+    <string name="cut_heart">Heart</string>
+    <string name="cut_star">Star</string>
+    <string name="cut_whole">Whole</string>
+    <string name="touch_up">Touch up</string>
+    <string name="erase">Erase</string>
+    <string name="restore">Restore</string>
+    <string name="center">Center</string>
+    <string name="brush">Brush</string>
+    <string name="filter_original">Original</string>
+    <string name="filter_vivid">Vivid</string>
+    <string name="filter_pop">Pop</string>
+    <string name="filter_warm">Warm</string>
+    <string name="filter_cool">Cool</string>
+    <string name="filter_fade">Fade</string>
+    <string name="filter_mono">B&amp;W</string>
+    <string name="filter_noir">Noir</string>
+    <string name="filter_retro">Retro</string>
+    <string name="filter_cyber">Cyber</string>
+    <string name="filter_sunset">Sunset</string>
+    <string name="filter_candy">Candy</string>
+    <string name="filter_comic">Comic</string>
+    <string name="filter_pixel">Pixel</string>
+    <string name="filter_glitch">Glitch</string>
+    <string name="filter_invert">Invert</string>
+    <string name="outline_none">None</string>
+    <string name="outline_classic">Classic</string>
+    <string name="outline_double">Double</string>
+    <string name="outline_neon">Neon</string>
+    <string name="shadow">Shadow</string>
+    <string name="thickness">Thickness</string>
+
+    <!-- Text -->
+    <string name="add_text">Add text</string>
+    <string name="edit_text">Edit text</string>
+    <string name="text_teaser">LOL, OMG, slay… say it with a sticker 💬</string>
+    <string name="text_placeholder">Type something…</string>
+    <string name="add">Add</string>
+    <string name="fill">Fill</string>
+    <string name="edge">Edge</string>
+    <string name="copy">Copy</string>
+    <string name="to_front">Front</string>
+    <string name="new_layer">New</string>
+    <string name="font_bold">Bold</string>
+    <string name="font_comic">Comic</string>
+    <string name="font_bang">Bang!</string>
+    <string name="font_marker">Marker</string>
+    <string name="font_script">Script</string>
+    <string name="font_retro">Retro</string>
+    <string name="font_block">Block</string>
+    <string name="font_pixel">Pixel</string>
+    <string name="font_round">Round</string>
+
+    <!-- About -->
+    <string name="version">Version %1$s</string>
+    <string name="licenses">Open-source licenses</string>
+    <string name="licenses_sub">Fonts and libraries used in Sdigga</string>
+    <string name="privacy">Privacy policy</string>
+    <string name="privacy_sub">Your photos stay on your device</string>
+    <string name="licenses_intro">Sdigga is built with these fonts and open-source libraries – thank you to everyone who makes them! 💜</string>
+    <string name="fonts">Fonts</string>
+    <string name="libraries">Libraries</string>
+    <string name="license">License</string>
+    <string name="license_mlkit">Subject to the ML Kit Terms of Service:</string>
+    <string name="license_sdk">Subject to the Android Software Development Kit License Agreement:</string>
+    <string name="license_show">Show license</string>
+    <string name="license_hide">Hide license</string>
+
+    <!-- Counts -->
+    <plurals name="stickers_label"><item quantity="one">sticker</item><item quantity="other">stickers</item></plurals>
+    <plurals name="stickers_count"><item quantity="one">%1$d sticker</item><item quantity="other">%1$d stickers</item></plurals>
+    <plurals name="delete_stickers"><item quantity="one">Delete sticker?</item><item quantity="other">Delete %1$d stickers?</item></plurals>
+
+    <!-- Quick captions for text stickers: free per language, any number -->
+    <string-array name="captions">
+        <item>LOL</item>
+        <item>OMG</item>
+        <item>slay</item>
+        <item>bruh</item>
+        <item>same</item>
+        <item>nope</item>
+        <item>yesss</item>
+        <item>on my way</item>
+        <item>miss u</item>
+        <item>no way</item>
+        <item>🫶 u</item>
+        <item>gm</item>
+        <item>gn ✨</item>
+    </string-array>
 </resources>

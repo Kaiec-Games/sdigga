@@ -22,12 +22,23 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.kaiec.stickerapp.data.Sticker
 import com.kaiec.stickerapp.editor.EditorScreen
 import com.kaiec.stickerapp.editor.EditorViewModel
 import com.kaiec.stickerapp.ui.HomeScreen
 import com.kaiec.stickerapp.ui.SnippTheme
+import com.kaiec.stickerapp.util.Sharing
+
+/** Started for a result by other apps: the user picks or makes one sticker, its content URI is returned. */
+const val ACTION_PICK_STICKER = "com.kaiec.stickerapp.action.PICK_STICKER"
 
 class MainActivity : ComponentActivity() {
+    private fun finishWith(sticker: Sticker) {
+        val uri = Sharing.uriFor(this, sticker)
+        setResult(RESULT_OK, Intent().setDataAndType(uri, "image/png").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        finish()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(0), navigationBarStyle = SystemBarStyle.dark(0))
         super.onCreate(savedInstanceState)
@@ -35,6 +46,8 @@ class MainActivity : ComponentActivity() {
             @Suppress("DEPRECATION")
             intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
         } else null
+
+        val picking = intent?.action == ACTION_PICK_STICKER
 
         setContent {
             SnippTheme {
@@ -58,6 +71,7 @@ class MainActivity : ComponentActivity() {
                             onCreate = ::openEditor,
                             message = message, onMessageShown = { message = null },
                             openStickerId = openSticker, onOpenedSticker = { openSticker = null },
+                            onPick = if (picking) ::finishWith else null,
                         )
                     }
                     composable(
@@ -68,8 +82,10 @@ class MainActivity : ComponentActivity() {
                         EditorScreen(
                             vm,
                             onClose = { nav.popBackStack() },
+                            picking = picking,
                             onSaved = { sticker, share ->
-                                if (share) openSticker = sticker.id else message = "Sticker saved ✨"
+                                if (picking) { finishWith(sticker); return@EditorScreen }
+                                if (share) openSticker = sticker.id else message = getString(R.string.sticker_saved)
                                 nav.popBackStack()
                             },
                         )

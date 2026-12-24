@@ -71,7 +71,7 @@ object StickerRepository {
         }
 
     suspend fun createPack(name: String, emoji: String): Pack {
-        val pack = Pack(UUID.randomUUID().toString(), name.trim().ifEmpty { "My pack" }, emoji, System.currentTimeMillis())
+        val pack = Pack(UUID.randomUUID().toString(), name.trim(), emoji, System.currentTimeMillis())
         mutate { it.copy(packs = it.packs + pack) }
         return pack
     }

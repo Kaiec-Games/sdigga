@@ -8,9 +8,11 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.kaiec.stickerapp.R
 import com.kaiec.stickerapp.data.Sticker
 import com.kaiec.stickerapp.data.StickerRepository
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +30,9 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-enum class Tool(val label: String) { CUT("Cut"), FILTER("Filters"), OUTLINE("Outline"), TEXT("Text"), EMOJI("Emoji") }
+enum class Tool(@param:StringRes val label: Int) {
+    CUT(R.string.tool_cut), FILTER(R.string.tool_filters), OUTLINE(R.string.tool_outline), TEXT(R.string.text), EMOJI(R.string.tool_emoji)
+}
 enum class BrushMode { OFF, ERASE, RESTORE }
 
 const val SUBJECT_ID = -1L
@@ -36,7 +40,8 @@ const val SUBJECT_ID = -1L
 data class EditorUi(
     val hasPhoto: Boolean,
     val source: Bitmap? = null,
-    val busy: String? = null,
+    /** String resource of what is going on, shown over the canvas. */
+    @param:StringRes val busy: Int? = null,
     val doc: EditorDoc = EditorDoc(),
     val subject: Bitmap? = null,
     val rendering: Boolean = false,
@@ -62,7 +67,8 @@ class EditorViewModel(app: Application, handle: SavedStateHandle) : AndroidViewM
     private val _ui = MutableStateFlow(EditorUi(hasPhoto = photoUri != null, tool = if (photoUri != null) Tool.CUT else Tool.TEXT))
     val ui: StateFlow<EditorUi> = _ui.asStateFlow()
 
-    private val _messages = Channel<String>(Channel.BUFFERED)
+    /** String resources, so the UI resolves them in the current language. */
+    private val _messages = Channel<Int>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
     /** Fires once for text-only stickers so the UI can open the keyboard straight away. */
@@ -88,13 +94,13 @@ class EditorViewModel(app: Application, handle: SavedStateHandle) : AndroidViewM
     }
 
     private fun loadPhoto(uri: Uri) = viewModelScope.launch {
-        _ui.update { it.copy(busy = "Loading photo…") }
+        _ui.update { it.copy(busy = R.string.loading_photo) }
         val src = runCatching { withContext(Dispatchers.IO) { ImageOps.decode(ctx, uri) } }.getOrElse {
             _ui.update { it.copy(busy = null) }
-            _messages.send("Couldn't open that image 😕")
+            _messages.send(R.string.photo_failed)
             return@launch
         }
-        _ui.update { it.copy(source = src, busy = "Cutting out ✂️") }
+        _ui.update { it.copy(source = src, busy = R.string.cutting_out) }
         val mask = runCatching {
             Segmenter.cutout(ctx, src) { status -> _ui.update { it.copy(busy = status) } }
         }.getOrNull()
@@ -103,7 +109,7 @@ class EditorViewModel(app: Application, handle: SavedStateHandle) : AndroidViewM
         val doc = if (usable) {
             EditorDoc(cutMode = CutMode.AUTO, mask = mask, maskRev = ++revCounter)
         } else {
-            _messages.send(if (mask == null) "Magic cut isn't available right now – pick a shape or erase by hand" else "No subject found – try a shape or the eraser")
+            _messages.send(if (mask == null) R.string.cut_unavailable else R.string.cut_no_subject)
             EditorDoc(cutMode = CutMode.ROUNDED, mask = ImageOps.shapeMask(src.width, src.height, CutMode.ROUNDED), maskRev = ++revCounter)
         }
         _ui.update { it.copy(doc = doc, busy = null, aiAvailable = usable) }
@@ -152,7 +158,7 @@ class EditorViewModel(app: Application, handle: SavedStateHandle) : AndroidViewM
     fun setCutMode(mode: CutMode) {
         val src = _ui.value.source ?: return
         val mask = if (mode == CutMode.AUTO) aiMask ?: run {
-            viewModelScope.launch { _messages.send("Magic cut found nothing in this photo") }
+            viewModelScope.launch { _messages.send(R.string.cut_found_nothing) }
             return
         } else ImageOps.shapeMask(src.width, src.height, mode)
         commit { it.copy(cutMode = mode, mask = mask, maskRev = ++revCounter) }

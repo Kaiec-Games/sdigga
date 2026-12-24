@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -68,7 +69,7 @@ fun AboutSheet(onDismiss: () -> Unit) {
                 Text("sdigga", style = TextStyle(fontFamily = Display, fontSize = 34.sp, brush = Snipp.brandWide))
                 Text(" ✂️", fontSize = 22.sp)
             }
-            Text("Version $version", color = Snipp.Muted, style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.version, version), color = Snipp.Muted, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(18.dp))
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Snipp.Surface2)
@@ -78,8 +79,8 @@ fun AboutSheet(onDismiss: () -> Unit) {
                 Icon(Icons.Rounded.Gavel, null, tint = Snipp.Cyan)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Open-source licenses", style = MaterialTheme.typography.titleMedium)
-                    Text("Fonts and libraries used in Sdigga", color = Snipp.Muted, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.licenses), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.licenses_sub), color = Snipp.Muted, style = MaterialTheme.typography.bodySmall)
                 }
                 Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Snipp.Muted)
             }
@@ -92,8 +93,8 @@ fun AboutSheet(onDismiss: () -> Unit) {
                 Icon(Icons.Rounded.PrivacyTip, null, tint = Snipp.Pink)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Privacy policy", style = MaterialTheme.typography.titleMedium)
-                    Text("Your photos stay on your device", color = Snipp.Muted, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.privacy), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.privacy_sub), color = Snipp.Muted, style = MaterialTheme.typography.bodySmall)
                 }
                 Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, tint = Snipp.Muted)
             }
@@ -154,12 +155,12 @@ private fun libraryText(context: Context, lib: LibraryCredit, all: ByteArray): P
     return when {
         isUrl && raw.contains("apache.org/licenses/LICENSE-2.0") ->
             APACHE to String(readRaw(context, R.raw.license_apache2), Charsets.UTF_8)
-        isUrl && raw.contains("ml-kit/terms") -> "Google ML Kit Terms" to "Subject to the ML Kit Terms of Service:\n$raw"
-        isUrl && raw.contains("studio/terms") -> "Android SDK License" to "Subject to the Android Software Development Kit License Agreement:\n$raw"
-        isUrl -> "License" to raw
+        isUrl && raw.contains("ml-kit/terms") -> "Google ML Kit Terms" to context.getString(R.string.license_mlkit) + "\n$raw"
+        isUrl && raw.contains("studio/terms") -> "Android SDK License" to context.getString(R.string.license_sdk) + "\n$raw"
+        isUrl -> context.getString(R.string.license) to raw
         raw.contains("Apache License") && raw.contains("Version 2.0") -> APACHE to raw
         raw.contains("MIT License", ignoreCase = true) -> "MIT License" to raw
-        else -> "License" to raw
+        else -> context.getString(R.string.license) to raw
     }
 }
 
@@ -171,8 +172,8 @@ private fun LicensesDialog(onDismiss: () -> Unit) {
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.fillMaxSize().background(Snipp.Bg).statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onDismiss) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-                Text("Open-source licenses", style = MaterialTheme.typography.titleLarge)
+                IconButton(onClick = onDismiss) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) }
+                Text(stringResource(R.string.licenses), style = MaterialTheme.typography.titleLarge)
             }
             LazyColumn(
                 Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -180,17 +181,17 @@ private fun LicensesDialog(onDismiss: () -> Unit) {
             ) {
                 item {
                     Text(
-                        "Sdigga is built with these fonts and open-source libraries – thank you to everyone who makes them! 💜",
+                        stringResource(R.string.licenses_intro),
                         color = Snipp.Muted, style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                item { SectionTitle("Fonts") }
+                item { SectionTitle(stringResource(R.string.fonts)) }
                 items(FONTS) { f ->
                     CreditCard(f.name, f.copyright, f.license) {
                         String(readRaw(context, f.text), Charsets.UTF_8).let { if (f.text == R.raw.license_ofl) f.copyright + "\n\n" + it else it }
                     }
                 }
-                item { SectionTitle("Libraries") }
+                item { SectionTitle(stringResource(R.string.libraries)) }
                 items(libraries) { lib ->
                     val (license, text) = remember(lib) { libraryText(context, lib, allText) }
                     CreditCard(lib.name, null, license) { text }
@@ -220,7 +221,7 @@ private fun CreditCard(name: String, copyright: String?, license: String, loadTe
                 Text(license, color = Snipp.Yellow, style = MaterialTheme.typography.labelMedium)
             }
             Icon(
-                Icons.AutoMirrored.Rounded.KeyboardArrowRight, if (open) "Hide license" else "Show license",
+                Icons.AutoMirrored.Rounded.KeyboardArrowRight, if (open) stringResource(R.string.license_hide) else stringResource(R.string.license_show),
                 tint = Snipp.Muted, modifier = Modifier.size(22.dp),
             )
         }

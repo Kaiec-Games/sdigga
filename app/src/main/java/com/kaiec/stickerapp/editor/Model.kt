@@ -3,45 +3,46 @@ package com.kaiec.stickerapp.editor
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Typeface
+import androidx.annotation.StringRes
 import androidx.core.content.res.ResourcesCompat
 import com.kaiec.stickerapp.R
 
 /** Sticker canvas is 512×512 units – the standard messenger sticker size. */
 const val STICKER_SIZE = 512f
 
-enum class CutMode(val label: String, val emoji: String) {
-    AUTO("Magic", "🪄"),
-    CIRCLE("Circle", "⚪"),
-    ROUNDED("Square", "🟪"),
-    HEART("Heart", "💖"),
-    STAR("Star", "⭐"),
-    FULL("Whole", "🖼️"),
+enum class CutMode(@param:StringRes val label: Int, val emoji: String) {
+    AUTO(R.string.cut_auto, "🪄"),
+    CIRCLE(R.string.cut_circle, "⚪"),
+    ROUNDED(R.string.cut_square, "🟪"),
+    HEART(R.string.cut_heart, "💖"),
+    STAR(R.string.cut_star, "⭐"),
+    FULL(R.string.cut_whole, "🖼️"),
 }
 
-enum class FilterType(val label: String) {
-    NONE("Original"),
-    VIVID("Vivid"),
-    POP("Pop"),
-    WARM("Warm"),
-    COOL("Cool"),
-    FADE("Fade"),
-    MONO("B&W"),
-    NOIR("Noir"),
-    SEPIA("Retro"),
-    CYBER("Cyber"),
-    SUNSET("Sunset"),
-    BUBBLEGUM("Candy"),
-    COMIC("Comic"),
-    PIXEL("Pixel"),
-    GLITCH("Glitch"),
-    INVERT("Invert"),
+enum class FilterType(@param:StringRes val label: Int) {
+    NONE(R.string.filter_original),
+    VIVID(R.string.filter_vivid),
+    POP(R.string.filter_pop),
+    WARM(R.string.filter_warm),
+    COOL(R.string.filter_cool),
+    FADE(R.string.filter_fade),
+    MONO(R.string.filter_mono),
+    NOIR(R.string.filter_noir),
+    SEPIA(R.string.filter_retro),
+    CYBER(R.string.filter_cyber),
+    SUNSET(R.string.filter_sunset),
+    BUBBLEGUM(R.string.filter_candy),
+    COMIC(R.string.filter_comic),
+    PIXEL(R.string.filter_pixel),
+    GLITCH(R.string.filter_glitch),
+    INVERT(R.string.filter_invert),
 }
 
-enum class OutlineStyle(val label: String) {
-    NONE("None"),
-    SOLID("Classic"),
-    DOUBLE("Double"),
-    GLOW("Neon"),
+enum class OutlineStyle(@param:StringRes val label: Int) {
+    NONE(R.string.outline_none),
+    SOLID(R.string.outline_classic),
+    DOUBLE(R.string.outline_double),
+    GLOW(R.string.outline_neon),
 }
 
 /** A colour or a gradient (more than one colour). */
@@ -67,16 +68,16 @@ data class Swatch(val colors: List<Int>) {
     }
 }
 
-enum class StickerFont(val label: String, val res: Int?) {
-    BOLD("Bold", null),
-    LUCKIEST("Comic", R.font.luckiest_guy),
-    BANGERS("Bang!", R.font.bangers),
-    MARKER("Marker", R.font.permanent_marker),
-    PACIFICO("Script", R.font.pacifico),
-    LOBSTER("Retro", R.font.lobster),
-    BUNGEE("Block", R.font.bungee),
-    PIXEL("Pixel", R.font.press_start),
-    ROUND("Round", R.font.fredoka);
+enum class StickerFont(@param:StringRes val label: Int, val res: Int?) {
+    BOLD(R.string.font_bold, null),
+    LUCKIEST(R.string.font_comic, R.font.luckiest_guy),
+    BANGERS(R.string.font_bang, R.font.bangers),
+    MARKER(R.string.font_marker, R.font.permanent_marker),
+    PACIFICO(R.string.font_script, R.font.pacifico),
+    LOBSTER(R.string.font_retro, R.font.lobster),
+    BUNGEE(R.string.font_block, R.font.bungee),
+    PIXEL(R.string.font_pixel, R.font.press_start),
+    ROUND(R.string.font_round, R.font.fredoka);
 }
 
 object Fonts {
