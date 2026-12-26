@@ -49,12 +49,17 @@ object ImageOps {
             if (s < 1f) decoder.setTargetSize((w * s).roundToInt().coerceAtLeast(1), (h * s).roundToInt().coerceAtLeast(1))
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
-        return if (bmp.config == Bitmap.Config.ARGB_8888) bmp else bmp.copy(Bitmap.Config.ARGB_8888, false)
+        return (if (bmp.config == Bitmap.Config.ARGB_8888) bmp else bmp.copy(Bitmap.Config.ARGB_8888, false))
+            .apply { density = Bitmap.DENSITY_NONE }
     }
 
     // ---- masks (ALPHA_8 bitmaps, same size as the source photo) -------------------------------
 
-    fun newMask(w: Int, h: Int): Bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8)
+    /**
+     * Photo and masks outlive a change of the screen density (folding, display size setting). Canvas scales bitmaps
+     * of another density, which would cut the subject off, so they have none.
+     */
+    fun newMask(w: Int, h: Int): Bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8).apply { density = Bitmap.DENSITY_NONE }
 
     fun maskFromConfidence(buf: FloatBuffer, w: Int, h: Int): Bitmap {
         val mask = newMask(w, h)
