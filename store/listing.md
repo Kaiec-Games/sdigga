@@ -1,5 +1,10 @@
 # Sdigga – Store listing
 
+- Package name: `com.kaiec.stickerapp` (never change)
+- Version: **0.2.0** (version code 2)
+- File to upload: `dist/Sdigga-0.2.0.aab`
+- Languages: en-US and de-DE
+
 ## en-US
 
 ### Title (max 30)
@@ -35,7 +40,18 @@ In your gallery, tap Share → Sdigga to turn a photo into a sticker right away.
 🔒 PRIVATE BY DESIGN
 Your photos are processed on your device and never uploaded. No account, no ads.
 
+🌍 In English and German.
+
 Note: the automatic cut-out uses Google Play services, which are available on most Android phones.
+
+### Graphics
+- Feature graphic: `feature-1024x500.png`
+- Phone screenshots:
+  1. `screens/en/01-library.png` – Turn photos into stickers
+  2. `screens/en/02-cutout.png` – Magic cut-out in one tap
+  3. `screens/en/03-outline.png` – Outlines, glow & shadow
+  4. `screens/en/04-text.png` – Add text & emoji
+  5. `screens/en/05-filter.png` – Filters with attitude
 
 ## de-DE
 
@@ -72,11 +88,47 @@ In der Galerie auf Teilen → Sdigga tippen und das Foto wird sofort zum Sticker
 🔒 PRIVAT VON ANFANG AN
 Deine Fotos werden auf dem Gerät verarbeitet und nie hochgeladen. Kein Konto, keine Werbung.
 
+🌍 Auf Deutsch und Englisch.
+
 Hinweis: Das automatische Freistellen nutzt die Google Play-Dienste, die auf den meisten Android-Handys vorhanden sind.
 
+### Grafiken
+- Feature graphic: `feature_de-1024x500.png`
+- Phone screenshots:
+  1. `screens/de/01-library.png` – Aus jedem Foto ein Sticker
+  2. `screens/de/02-cutout.png` – Automatisch freigestellt
+  3. `screens/de/03-outline.png` – Ränder, Glow & Schatten
+  4. `screens/de/04-text.png` – Text & Emoji dazu
+  5. `screens/de/05-filter.png` – Filter mit Wow-Effekt
+
+## Release notes 0.2.0 (max 500 per language)
+
+```
+<en-US>
+New in this version:
+• Sdigga now speaks German. It follows your phone's language; from Android 13 on you can also choose it for Sdigga alone in the system settings.
+• Fixed: exporting a pack for Signal Desktop on Android 10.
+</en-US>
+<de-DE>
+Neu in dieser Version:
+• Sdigga gibt es jetzt auf Deutsch. Die App folgt der Sprache deines Handys; ab Android 13 kannst du sie in den Systemeinstellungen auch nur für Sdigga wählen.
+• Behoben: Export eines Packs für Signal Desktop auf Android 10.
+</de-DE>
+```
+
+## Console steps for 0.2.0
+
+1. New release: upload the file above and paste the release notes.
+2. Main store listing, en-US and de-DE: replace the full description (new line about the languages).
+3. Main store listing, de-DE: replace the 5 phone screenshots once they are retaken. **Open:** the current ones still show the English app.
+
+Unchanged: titles, short descriptions, icon, feature graphics, en-US screenshots, store settings.
+
 ## Store settings
+- App or game: App
 - Category: Photography
 - Tags: Sticker maker, Photo editor
 - Contact e-mail: kaiec.games@gmail.com
 - Website: https://kaiec-games.github.io/
 - Privacy policy: https://kaiec-games.github.io/sdigga/privacy/
+- Icon: `icon-512.png`
