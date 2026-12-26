@@ -1,8 +1,8 @@
 # Sdigga – Store listing
 
 - Package name: `com.kaiec.stickerapp` (never change)
-- Version: **0.2.0** (version code 2)
-- File to upload: `dist/Sdigga-0.2.0.aab`
+- Version: **0.2.1** (version code 3)
+- File to upload: `dist/Sdigga-0.2.1.aab`
 - Languages: en-US and de-DE
 
 ## en-US
@@ -101,28 +101,28 @@ Hinweis: Das automatische Freistellen nutzt die Google Play-Dienste, die auf den
   4. `screens/de/04-text.png` – Text & Emoji dazu
   5. `screens/de/05-filter.png` – Filter mit Wow-Effekt
 
-## Release notes 0.2.0 (max 500 per language)
+## Release notes 0.2.1 (max 500 per language)
 
 ```
 <en-US>
 New in this version:
-• Sdigga now speaks German. It follows your phone's language; from Android 13 on you can also choose it for Sdigga alone in the system settings.
-• Fixed: exporting a pack for Signal Desktop on Android 10.
+• The editor now works with the phone held sideways and on tablets: canvas and tools sit side by side.
+• Typing text and saving also fit on a sideways screen.
+• Fixed: a button you had just tapped could disappear.
 </en-US>
 <de-DE>
 Neu in dieser Version:
-• Sdigga gibt es jetzt auf Deutsch. Die App folgt der Sprache deines Handys; ab Android 13 kannst du sie in den Systemeinstellungen auch nur für Sdigga wählen.
-• Behoben: Export eines Packs für Signal Desktop auf Android 10.
+• Der Editor funktioniert jetzt auch im Querformat und auf Tablets: Bild und Werkzeuge stehen nebeneinander.
+• Auch Texteingabe und Speichern passen auf den quer gehaltenen Bildschirm.
+• Behoben: Ein gerade angetippter Knopf konnte verschwinden.
 </de-DE>
 ```
 
-## Console steps for 0.2.0
+## Console steps for 0.2.1
 
-1. New release: upload the file above and paste the release notes.
-2. Main store listing, en-US and de-DE: replace the full description (new line about the languages).
-3. Main store listing, de-DE: replace all 5 phone screenshots with the new ones from `screens/de/` (they now show the German app).
+1. New production release: upload the file above and paste the release notes.
 
-Unchanged: titles, short descriptions, icon, feature graphics, en-US screenshots, store settings.
+Unchanged: everything else (titles, descriptions, icon, feature graphics, screenshots, store settings, app content).
 
 ## Store settings
 - App or game: App
