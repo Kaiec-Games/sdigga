@@ -16,11 +16,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -64,7 +64,7 @@ fun AboutSheet(onDismiss: () -> Unit) {
     }
     if (licenses) LicensesDialog { licenses = false }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Snipp.Surface) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("sdigga", style = TextStyle(fontFamily = Display, fontSize = 34.sp, brush = Snipp.brandWide))
                 Text(" ✂️", fontSize = 22.sp)
@@ -170,7 +170,7 @@ private fun LicensesDialog(onDismiss: () -> Unit) {
     val libraries = remember { loadLibraries(context) }
     val allText = remember { runCatching { readRaw(context, R.raw.third_party_licenses) }.getOrDefault(ByteArray(0)) }
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(Snipp.Bg).statusBarsPadding().navigationBarsPadding()) {
+        Column(Modifier.fillMaxSize().background(Snipp.Bg).barsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onDismiss) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) }
                 Text(stringResource(R.string.licenses), style = MaterialTheme.typography.titleLarge)

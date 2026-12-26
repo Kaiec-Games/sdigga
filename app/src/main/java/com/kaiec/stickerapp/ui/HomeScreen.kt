@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -34,7 +36,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -153,7 +154,7 @@ fun HomeScreen(
     fun toast(text: String) = scope.launch { snackbar.showSnackbar(text) }
 
     Box(Modifier.fillMaxSize().blobBackground()) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Column(Modifier.fillMaxSize().topBarPadding()) {
             if (selection.isEmpty()) {
                 Header(lib.stickers.size, onAbout = { showAbout = true })
             } else {
@@ -432,7 +433,7 @@ private fun EmptyState(modifier: Modifier) {
     val t = rememberInfiniteTransition(label = "float")
     val bob by t.animateFloat(-6f, 6f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "bob")
     Column(modifier.fillMaxWidth().padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(Modifier.size(200.dp, 150.dp)) {
+        if (!lowWindow()) Box(Modifier.size(200.dp, 150.dp)) {
             FloatingEmoji("🐶", 64, Modifier.align(Alignment.CenterStart).offset(y = bob.dp).rotate(-12f))
             FloatingEmoji("😎", 76, Modifier.align(Alignment.TopCenter).offset(y = (-bob).dp))
             FloatingEmoji("🍕", 60, Modifier.align(Alignment.CenterEnd).offset(y = bob.dp).rotate(14f))
@@ -514,7 +515,7 @@ private fun StickerSheet(
         Sharing.installedMessengers(context).map { (m, icon) -> m to icon.toBitmap(96, 96).asImageBitmap() }
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Snipp.Surface) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(220.dp).clip(RoundedCornerShape(32.dp)).checkerboard(12.dp)) {
                 AsyncImage(StickerRepository.fileFor(sticker), null, Modifier.fillMaxSize().padding(10.dp))
             }

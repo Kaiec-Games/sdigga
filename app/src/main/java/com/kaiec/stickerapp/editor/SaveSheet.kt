@@ -1,5 +1,7 @@
 package com.kaiec.stickerapp.editor
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,7 +74,7 @@ fun SaveSheet(ui: EditorUi, picking: Boolean, onDismiss: () -> Unit, onSave: (pa
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Snipp.Surface) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Box(Modifier.size(150.dp).clip(RoundedCornerShape(28.dp)).checkerboard(10.dp)) {
                     Image(preview.asImageBitmap(), stringResource(R.string.preview), Modifier.padding(6.dp))

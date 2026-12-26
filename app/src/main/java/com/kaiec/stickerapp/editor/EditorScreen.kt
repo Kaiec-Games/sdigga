@@ -3,6 +3,8 @@ package com.kaiec.stickerapp.editor
 import android.graphics.Paint
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -28,19 +30,20 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -109,6 +112,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
@@ -124,6 +128,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kaiec.stickerapp.R
 import com.kaiec.stickerapp.data.Sticker
+import com.kaiec.stickerapp.ui.barsPadding
+import com.kaiec.stickerapp.ui.lowWindow
 import com.kaiec.stickerapp.ui.GradientButton
 import com.kaiec.stickerapp.ui.Pill
 import com.kaiec.stickerapp.ui.Snipp
@@ -152,7 +158,8 @@ fun EditorScreen(vm: EditorViewModel, picking: Boolean = false, onClose: () -> U
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(context.getString(it)) } }
 
     Box(Modifier.fillMaxSize().blobBackground()) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        val window = LocalConfiguration.current
+        val topBar = @Composable {
             // ---- top bar
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = close) { Icon(Icons.Rounded.Close, stringResource(R.string.close), tint = Color.White) }
@@ -170,12 +177,15 @@ fun EditorScreen(vm: EditorViewModel, picking: Boolean = false, onClose: () -> U
                 )
                 Spacer(Modifier.width(8.dp))
             }
-
+        }
+        val canvas = @Composable { it: Modifier ->
             // ---- canvas
             StickerCanvas(
                 ui = ui, vm = vm, onEditText = { editing = it },
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp).fillMaxWidth().aspectRatio(1f),
+                modifier = it.padding(horizontal = 18.dp, vertical = 6.dp).aspectRatio(1f),
             )
+        }
+        val tools: @Composable ColumnScope.() -> Unit = {
             Text(
                 hint(ui)?.let { stringResource(it) } ?: " ", color = Snipp.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp),
@@ -196,6 +206,15 @@ fun EditorScreen(vm: EditorViewModel, picking: Boolean = false, onClose: () -> U
                 }
             }
             ToolBar(ui, vm)
+        }
+        // side by side where there is more width than height, or the canvas would leave no room for the tools
+        if (window.screenWidthDp > window.screenHeightDp) Row(Modifier.fillMaxSize().barsPadding()) {
+            Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { canvas(Modifier) }
+            Column(Modifier.weight(1f).fillMaxHeight()) { topBar(); tools() }
+        } else Column(Modifier.fillMaxSize().barsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+            topBar()
+            canvas(if (window.screenWidthDp >= 600) Modifier.widthIn(max = (window.screenHeightDp - 400).dp) else Modifier)
+            tools()
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
     }
@@ -643,21 +662,26 @@ private fun TextDialog(initial: String, onDismiss: () -> Unit, onDone: (String) 
     var text by remember { mutableStateOf(initial) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
+    // held sideways, the keyboard leaves just enough room for one line, with the button inside
+    val low = lowWindow()
+    val done = { if (text.isNotBlank()) onDone(text) }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Snipp.Surface,
         shape = RoundedCornerShape(28.dp),
-        title = { Text(if (initial.isEmpty()) stringResource(R.string.add_text) else stringResource(R.string.edit_text), style = MaterialTheme.typography.titleLarge) },
+        title = if (low) null else ({ Text(if (initial.isEmpty()) stringResource(R.string.add_text) else stringResource(R.string.edit_text), style = MaterialTheme.typography.titleLarge) }),
         text = {
-            Column(Modifier.imePadding()) {
+            Column(if (low) Modifier else Modifier.imePadding()) {
                 OutlinedTextField(
                     text, { text = it }, modifier = Modifier.fillMaxWidth().focusRequester(focus),
-                    placeholder = { Text(stringResource(R.string.text_placeholder)) }, maxLines = 3,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    placeholder = { Text(stringResource(R.string.text_placeholder)) }, maxLines = if (low) 1 else 3, singleLine = low,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = if (low) ImeAction.Done else ImeAction.Default),
+                    keyboardActions = KeyboardActions(onDone = { done() }),
+                    trailingIcon = if (low) ({ IconButton(onClick = done, enabled = text.isNotBlank()) { Icon(Icons.Rounded.Check, stringResource(R.string.done)) } }) else null,
                     shape = RoundedCornerShape(18.dp),
                     colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Snipp.Pink, cursorColor = Snipp.Pink),
                 )
-                if (initial.isEmpty()) {
+                if (initial.isEmpty() && !low) {
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         stringArrayResource(R.array.captions).forEach { c -> Pill(false, onClick = { onDone(c) }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) { Text(c, style = MaterialTheme.typography.labelMedium) } }
@@ -665,7 +689,7 @@ private fun TextDialog(initial: String, onDismiss: () -> Unit, onDone: (String) 
                 }
             }
         },
-        confirmButton = { GradientButton(if (initial.isEmpty()) stringResource(R.string.add) else stringResource(R.string.done), onClick = { onDone(text) }, enabled = text.isNotBlank(), height = 42.dp) },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = Snipp.Muted) } },
+        confirmButton = { if (!low) GradientButton(if (initial.isEmpty()) stringResource(R.string.add) else stringResource(R.string.done), onClick = { onDone(text) }, enabled = text.isNotBlank(), height = 42.dp) },
+        dismissButton = if (low) null else ({ TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = Snipp.Muted) } }),
     )
 }
