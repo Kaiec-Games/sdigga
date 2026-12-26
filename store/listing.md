@@ -120,7 +120,7 @@ Neu in dieser Version:
 
 1. New release: upload the file above and paste the release notes.
 2. Main store listing, en-US and de-DE: replace the full description (new line about the languages).
-3. Main store listing, de-DE: replace the 5 phone screenshots once they are retaken. **Open:** the current ones still show the English app.
+3. Main store listing, de-DE: replace all 5 phone screenshots with the new ones from `screens/de/` (they now show the German app).
 
 Unchanged: titles, short descriptions, icon, feature graphics, en-US screenshots, store settings.
 

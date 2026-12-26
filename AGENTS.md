@@ -58,4 +58,4 @@ The app is available in English (default, `res/values/strings.xml`) and German (
 
 ## Store assets
 
-`store/` holds the Play listing (`listing.md`, en-US + de-DE), icon and feature graphics (sources in `store/src/`) and screenshots: `screens/raw` are the source photos, `screens/shots` the raw emulator captures, and `screens/en|de` the framed results. `store/frame.sh <shot.png> "Caption" [out]` frames a capture into a 1080×1920 store image. It needs headless Google Chrome and ImageMagick.
+`store/` holds the Play listing (`listing.md`, en-US + de-DE), icon and feature graphics (sources in `store/src/`) and screenshots: `screens/raw` are the source photos, `screens/shots` the raw emulator captures (German ones in `shots/de`), and `screens/en|de` the framed results. `store/frame.sh <shot.png> "Caption" [out]` frames a capture into a 1080×1920 store image. It needs headless Google Chrome and ImageMagick.
