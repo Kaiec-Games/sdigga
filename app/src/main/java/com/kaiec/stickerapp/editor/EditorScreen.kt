@@ -95,7 +95,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -130,6 +129,7 @@ import com.kaiec.stickerapp.R
 import com.kaiec.stickerapp.data.Sticker
 import com.kaiec.stickerapp.ui.barsPadding
 import com.kaiec.stickerapp.ui.lowWindow
+import com.kaiec.stickerapp.ui.spin
 import com.kaiec.stickerapp.ui.GradientButton
 import com.kaiec.stickerapp.ui.Pill
 import com.kaiec.stickerapp.ui.Snipp
@@ -437,7 +437,7 @@ private fun BusyOverlay(text: String) {
     val angle by t.animateFloat(-18f, 18f, infiniteRepeatable(tween(420, easing = LinearEasing), RepeatMode.Reverse), label = "snip")
     Box(Modifier.fillMaxSize().background(Snipp.Bg.copy(alpha = 0.72f)), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("✂️", fontSize = 56.sp, modifier = Modifier.rotate(angle))
+            Text("✂️", fontSize = 56.sp, modifier = Modifier.spin(angle))
             Spacer(Modifier.height(12.dp))
             Text(text, style = MaterialTheme.typography.titleMedium, color = Color.White)
         }

@@ -54,6 +54,8 @@ The app is available in English (default, `res/values/strings.xml`) and German (
 
 **Turned and large screens:** the app turns with the device, phones included. `EditorScreen` puts canvas and tools side by side where the window is wider than high. `barsPadding` / `topBarPadding` (`ui/Widgets.kt`) clear system bars and camera hole. `lowWindow` marks phones held sideways, where dialogs need a compact form. The activity isn't recreated when turned.
 
+**Changing scale, opacity or rotation:** use `zoom`, `fade` and `spin` from `ui/Widgets.kt`, not `Modifier.scale/alpha/rotate`. Those have no layer at their neutral value, so a button can vanish when an animation arrives there.
+
 **Storage:** `data/StickerRepository` is a process-wide `object`, initialised in `SnippApp.onCreate`. Stickers are stored as `<id>.png` in `filesDir/stickers/`, with one JSON index `filesDir/library.json` (`Library`: stickers, packs, favourites, recently used), exposed to the UI as a `StateFlow`. All mutations go through `mutate { }` (mutex + `Dispatchers.IO`), which rewrites the index. Deleting a pack keeps its stickers as unsorted unless `withStickers` is set.
 
 **Sharing** (`util/Sharing.kt`): stickers are shared via `FileProvider` (authority `${applicationId}.files`, paths in `res/xml/file_paths.xml`). One-tap buttons appear for installed messengers listed in `Sharing.kt`. Those packages must also be declared in the manifest's `<queries>` block, or package visibility hides them. Other features: save to gallery (`Pictures/Sdigga`), and pack export as WebP files in `Download/Sdigga/<pack>/`, compressed to ≤100 KB each so desktop sticker-pack upload tools accept them.

@@ -19,20 +19,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kaiec.stickerapp.editor.Swatch
+
+/**
+ * For everything that changes: `Modifier.scale(1f)`, `alpha(1f)` and `rotate(0f)` have no layer while other values do.
+ * When an animation arrives there, the layer goes, and a button that was just selected can vanish. Here it always stays.
+ */
+fun Modifier.zoom(factor: Float): Modifier = graphicsLayer { scaleX = factor; scaleY = factor }
+fun Modifier.fade(opacity: Float): Modifier = graphicsLayer { alpha = opacity }
+fun Modifier.spin(degrees: Float): Modifier = graphicsLayer { rotationZ = degrees }
 
 /** Keeps clear of the system bars and of the camera hole, which is at the side when the screen lies on its side. */
 @Composable
@@ -53,7 +60,7 @@ fun Modifier.bouncyClick(enabled: Boolean = true, onClick: () -> Unit): Modifier
     val pressed by source.collectIsPressedAsState()
     val s by animateFloatAsState(if (pressed) 0.92f else 1f, spring(dampingRatio = 0.45f, stiffness = 600f), label = "bounce")
     return this
-        .scale(s)
+        .zoom(s)
         .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick)
 }
 
@@ -70,7 +77,7 @@ fun GradientButton(
 ) {
     Row(
         modifier
-            .alpha(if (enabled) 1f else 0.45f)
+            .fade(if (enabled) 1f else 0.45f)
             .height(height)
             .clip(RoundedCornerShape(50))
             .background(brush)
@@ -101,7 +108,7 @@ fun Pill(
     val shape = RoundedCornerShape(50)
     Row(
         modifier
-            .alpha(if (enabled) 1f else 0.4f)
+            .fade(if (enabled) 1f else 0.4f)
             .clip(shape)
             .background(if (selected && filled) Snipp.brand else SolidColor(if (selected) Snipp.Surface3 else Snipp.Surface2))
             .border(BorderStroke(2.dp, if (selected && !filled) Snipp.brand else SolidColor(Color.Transparent)), shape)
